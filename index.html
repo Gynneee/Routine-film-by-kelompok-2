@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROUTINE | 01:08 Short Film</title>
+  <meta name="description"
+    content="ROUTINE (01:08), a 4K Multimedia Systems short film by Kelompok 2 (PPTI 23). Every scene, camera angle, and technical spec." />
+  <meta name="theme-color" content="#11100f" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2311100f'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='34' fill='%23f3ede2'%3ER%3C/text%3E%3Ccircle cx='49' cy='46' r='5' fill='%23c83728'/%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="src/media/poster.webp" fetchpriority="high" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- Subtle Analog 35mm Film Grain -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Reusable Cozy Rounded SVG Arrows & Click Symbol Sprite -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="liquid-cursor-filter" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 18 -7" result="goo" />
+      </filter>
+
+      <!-- Cozy rounded up-right arrow -->
+      <symbol id="ico-arrow-ur" viewBox="0 0 20 20">
+        <path d="M5.5 14.5L14 6M8 5.5H14.5V12" fill="none" stroke="currentColor" stroke-width="1.7"
+          stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+
+      <!-- Cozy rounded down arrow -->
+      <symbol id="ico-arrow-down" viewBox="0 0 20 20">
+        <path d="M10 4.5V15M5.5 11L10 15.5L14.5 11" fill="none" stroke="currentColor" stroke-width="1.7"
+          stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+
+      <!-- Cozy rounded right arrow -->
+      <symbol id="ico-arrow-right" viewBox="0 0 20 20">
+        <path d="M4.5 10H15M11 5.5L15.5 10L11 14.5" fill="none" stroke="currentColor" stroke-width="1.7"
+          stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+
+      <!-- Cozy rounded up arrow -->
+      <symbol id="ico-arrow-up" viewBox="0 0 20 20">
+        <path d="M10 15.5V5M5.5 9L10 4.5L14.5 9" fill="none" stroke="currentColor" stroke-width="1.7"
+          stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Liquid Stretch Ball Cursor (Spins into Centered Cozy Click Icon over Media) -->
+  <div class="custom-cursor" aria-hidden="true">
+    <span class="cursor-blob"></span>
+    <span class="cursor-point">
+      <svg class="cursor-click-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M9.8 7.6L19.2 13.2L14.3 14.6L16.6 19.4L14.3 20.6L12 15.8L9.2 19.1Z" />
+        <path d="M9.8 4.9V3.4M7.2 5.2L6 4M6.5 8.1H4.8" />
+      </svg>
+    </span>
+  </div>
+
+  <!-- Portfolio-Style Segmented Tick Progress Bar Along Top Edge -->
+  <div class="page-progress" data-page-progress role="progressbar" aria-label="Page reading progress"
+    aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0">
+    <span class="page-progress-track" data-page-progress-track aria-hidden="true"></span>
+  </div>
+
+  <main id="top">
+    <!-- ================================================================
+         01. NETFLIX-STYLE CINEMA HERO (SHARP TOP + PROGRESSIVE BOTTOM BLUR)
+         ================================================================ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-media" data-hero-media>
+        <video class="hero-ambient" id="hero-ambient" poster="src/media/poster.webp" muted loop playsinline
+          autoplay preload="metadata" aria-hidden="true">
+          <source src="src/videos/routine-web.mp4" type="video/mp4" />
+        </video>
+        <div class="hero-blur-fade" aria-hidden="true"></div>
+        <div class="hero-scrim" aria-hidden="true"></div>
+      </div>
+
+      <div class="container hero-stage" data-hero-content>
+        <div class="hero-netflix">
+          <h1 id="hero-title" class="hero-title" data-hero-title>
+            <span class="mask-line"><span class="mask-inner">ROUTINE</span></span>
+          </h1>
+
+          <div class="hero-meta-strip" data-hero-sub>
+            <span class="meta-match">Kelompok 2 Original</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>2026</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>01:08</span>
+            <span class="meta-badge">4K UHD</span>
+            <span class="meta-badge">25 FPS</span>
+            <span class="meta-badge">STEREO</span>
+          </div>
+
+          <p class="hero-synopsis" data-hero-sub>
+            Waking up at 5:44 AM was supposed to turn one Multimedia Systems
+            deadline into a clean, disciplined masterpiece. Instead it became
+            instant noodles, an hour-long five-minute foosball break, a paper
+            shot list, and a late-night DaVinci Resolve sprint that somehow
+            pulled everything together.
+          </p>
+
+          <div class="hero-actions" data-hero-sub>
+            <button type="button" class="btn-play-solid" data-play-hero data-magnetic>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3.2 2.2L11.6 7L3.2 11.8V2.2Z" fill="currentColor" />
+              </svg>
+              <span>Play 01:08</span>
+            </button>
+
+            <a class="btn-glass-info" href="#scenes">
+              <span>All 19 scenes</span>
+              <svg class="ico-arrow ico-down" aria-hidden="true"><use href="#ico-arrow-down" /></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         02. SCREENING ROOM (VIEWPORT-OPTIMIZED 1-SCREEN FIT)
+         ================================================================ -->
+    <section id="film" class="screening" aria-labelledby="screening-title">
+      <div class="container">
+        <div class="sec-head">
+          <h2 id="screening-title" class="sec-title" data-mask-reveal>
+            <span class="mask-line"><span class="mask-inner">Watch it first.</span></span>
+          </h2>
+          <p class="sec-side" data-scroll-fade>
+            68 seconds. Real camera, questionable sleep.
+          </p>
+        </div>
+        <div class="sec-rule" data-draw-rule></div>
+
+        <div class="aperture-stage" data-aperture-stage>
+          <div class="cinema-frame" data-cursor-media>
+            <video id="routine-video" poster="src/media/poster.webp" preload="metadata" playsinline
+              aria-label="ROUTINE short film, 1 minute 8 seconds">
+              <source src="src/videos/routine-web.mp4" type="video/mp4" />
+            </video>
+
+            <button type="button" class="play-curtain" data-v-overlay aria-label="Play ROUTINE short film">
+              <span class="play-disc">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M6 4L16 10L6 16V4Z" fill="currentColor" />
+                </svg>
+              </span>
+              <span class="play-disc-label">Play 01:08 with sound</span>
+            </button>
+          </div>
+
+          <div class="transport-bar">
+            <div class="scrubber-row">
+              <input id="seek-bar" class="scrubber" type="range" min="0" max="68.04" step="0.04" value="0"
+                aria-label="Seek film timeline" />
+            </div>
+
+            <div class="transport-controls">
+              <div class="ctrl-cluster">
+                <button type="button" class="tactile-btn is-accent" data-v-toggle>Play</button>
+                <span class="tc-display" data-v-time>00:00:00 / 01:08:01</span>
+                <button type="button" class="tactile-btn" data-v-mute>Sound</button>
+              </div>
+
+              <div class="chapter-strip" role="group" aria-label="Jump to film scene">
+                <button type="button" class="chap-chip is-active" data-v-seek="0">00:00 Brief</button>
+                <button type="button" class="chap-chip" data-v-seek="6">00:06 Watch</button>
+                <button type="button" class="chap-chip" data-v-seek="28">00:28 Foosball</button>
+                <button type="button" class="chap-chip" data-v-seek="44">00:44 Shot List</button>
+                <button type="button" class="chap-chip" data-v-seek="61">01:01 Grade</button>
+              </div>
+
+              <div class="ctrl-cluster">
+                <button type="button" class="tactile-btn" data-v-quality hidden>HD Stream</button>
+                <button type="button" class="tactile-btn" data-v-fs>Fullscreen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         03. ALL 19 SCENES IN ORDER (CALM REVEAL + 3D VIEWFINDER HOVER)
+         ================================================================ -->
+    <section id="scenes" class="scenes" aria-labelledby="scenes-title">
+      <div class="container">
+        <div class="sec-head">
+          <h2 id="scenes-title" class="sec-title" data-mask-reveal>
+            <span class="mask-line"><span class="mask-inner">All 19 shots.</span></span>
+          </h2>
+          <p class="sec-side" data-scroll-fade>
+            00:00 to 01:08 off the 4K master. Click any frame to jump there.
+          </p>
+        </div>
+        <div class="sec-rule" data-draw-rule></div>
+
+        <div class="scene-contact-grid" data-scene-grid>
+          <button type="button" class="scene-tile" data-jump="0.9" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s01-brief-faces.webp" alt="Scene 01: Classroom students listening to the project brief" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:01</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">01 · 00:01</span>
+              <span class="scene-specs">Medium Close-Up · Eye Level</span>
+            </div>
+            <p class="scene-quip">Nodding like we understood the brief.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="2.6" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s02-brief-screen.webp" alt="Scene 02: Silhouetted students looking up at Multimedia Assignment slide" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:03</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">02 · 00:03</span>
+              <span class="scene-specs">Wide Shot · Low Angle</span>
+            </div>
+            <p class="scene-quip">The slide that cancelled our weekend.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="6.5" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s03-watch.webp" alt="Scene 03: Blue dawn extreme close-up of 5:44 AM watch" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:06</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">03 · 00:06</span>
+              <span class="scene-specs">Extreme Close-Up · High Angle POV</span>
+            </div>
+            <p class="scene-quip">5:44 AM. Pure delusion.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="12.5" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s04-calendar.webp" alt="Scene 04: Red pen marking the deadline on a desk calendar" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:12</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">04 · 00:12</span>
+              <span class="scene-specs">Close-Up · High Angle</span>
+            </div>
+            <p class="scene-quip">Circling a deadline buys zero hours.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="14.5" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s05-abyss.webp" alt="Scene 05: Student covering face in blue dawn bedroom" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:14</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">05 · 00:14</span>
+              <span class="scene-specs">Medium Shot · Eye Level</span>
+            </div>
+            <p class="scene-quip">Mandatory stare into the void.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="16.8" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s06-stove-flame.webp" alt="Scene 06: Blue gas flame igniting on stove burner macro" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:17</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">06 · 00:17</span>
+              <span class="scene-specs">Extreme Close-Up · Low Angle</span>
+            </div>
+            <p class="scene-quip">Michelin flame for cheap noodles.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="18.5" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s07-noodles.webp" alt="Scene 07: Overhead birds-eye shot of instant noodles boiling in pot" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:18</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">07 · 00:18</span>
+              <span class="scene-specs">Close-Up · Birds-Eye</span>
+            </div>
+            <p class="scene-quip">Peak nutrition. Luxury framing.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="21.4" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s08-dumbbell.webp" alt="Scene 08: Inverted overhead shot of pressing a dumbbell" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:21</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">08 · 00:21</span>
+              <span class="scene-specs">Medium Close-Up · Low / Inverted</span>
+            </div>
+            <p class="scene-quip">Four reps. Basically an athlete.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="25.5" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s09-brainstorm.webp" alt="Scene 09: Wide backlit shot of three teammates around laptop" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:25</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">09 · 00:25</span>
+              <span class="scene-specs">Wide Shot · Eye Level</span>
+            </div>
+            <p class="scene-quip">Laptop open. Zero actual plan.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="28.5" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s10-foosball-wide.webp" alt="Scene 10: Wide shot of teammates playing foosball against grid windows" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:28</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">10 · 00:28</span>
+              <span class="scene-specs">Wide Shot · Eye Level</span>
+            </div>
+            <p class="scene-quip">Five-minute break. Allegedly.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="31.5" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s11-foosball-macro.webp" alt="Scene 11: Shallow focus macro of red foosball striker figurine" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:31</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">11 · 00:31</span>
+              <span class="scene-specs">Extreme Close-Up · Eye Level</span>
+            </div>
+            <p class="scene-quip">Losing at foosball in f/2.8.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="36.5" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s12-desk-pen.webp" alt="Scene 12: High angle close-up of hand picking up pen and notebook" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:36</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">12 · 00:36</span>
+              <span class="scene-specs">Close-Up · High Angle</span>
+            </div>
+            <p class="scene-quip">Behind schedule. Grab the pen.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="40.6" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s13-pen-nib.webp" alt="Scene 13: Extreme macro low angle of pen nib hovering over paper" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:41</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">13 · 00:41</span>
+              <span class="scene-specs">Extreme Close-Up · Low Angle</span>
+            </div>
+            <p class="scene-quip">Unnecessary drama for a ballpoint.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="44.5" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s14-shotlist-focus.webp" alt="Scene 14: Extreme close-up of pen tip with blurred face in background" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:44</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">14 · 00:44</span>
+              <span class="scene-specs">Extreme Close-Up · Over-the-Shoulder</span>
+            </div>
+            <p class="scene-quip">Shot list written. Hoping it works.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="50.5" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s15-plant.webp" alt="Scene 15: Close-up of sunlit potted plant in golden hour" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:50</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">15 · 00:50</span>
+              <span class="scene-specs">Close-Up · Eye Level</span>
+            </div>
+            <p class="scene-quip">Picked the room for this plant.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="52.5" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s16-phone-rig.webp" alt="Scene 16: POV behind phone monitor framing teammates in background" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:52</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">16 · 00:52</span>
+              <span class="scene-specs">Medium Close-Up · POV / OTS</span>
+            </div>
+            <p class="scene-quip">Filming ourselves filming ourselves.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="56.5" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s17-laptop-close.webp" alt="Scene 17: Low table-level close-up of hand shutting laptop" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 00:56</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">17 · 00:56</span>
+              <span class="scene-specs">Close-Up · Low Angle</span>
+            </div>
+            <p class="scene-quip">One laptop snap into edit mode.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="61.4" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s18-resolve.webp" alt="Scene 18: Multi-panel DaVinci Resolve node graph and RGB scopes" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 01:01</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">18 · 01:01</span>
+              <span class="scene-specs">Medium Close-Up · Eye Level</span>
+            </div>
+            <p class="scene-quip">Way too many DaVinci nodes.</p>
+          </button>
+
+          <button type="button" class="scene-tile" data-jump="65.5" data-cursor-media data-tilt-card data-calm-card>
+            <div class="scene-thumb">
+              <img src="src/media/scenes/s19-finale.webp" alt="Scene 19: Birds-eye high-five finale with masked red ROUTINE title" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="vf-jump" aria-hidden="true"><span>JUMP 01:05</span><svg class="ico-arrow ico-ur"><use href="#ico-arrow-ur" /></svg></span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-tc">19 · 01:05</span>
+              <span class="scene-specs">Wide Shot · Birds-Eye</span>
+            </div>
+            <p class="scene-quip">We survived Semester 4.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         04. DEDICATED SHOT SIZES & CAMERA ANGLES STUDY
+         ================================================================ -->
+    <section id="angles" class="angles" aria-labelledby="angles-title">
+      <div class="container">
+        <div class="sec-head">
+          <h2 id="angles-title" class="sec-title" data-mask-reveal>
+            <span class="mask-line"><span class="mask-inner">Camera angles.</span></span>
+          </h2>
+          <p class="sec-side" data-scroll-fade>
+            Wide, close-up, high, low, birds-eye. Pick a filter.
+          </p>
+        </div>
+        <div class="sec-rule" data-draw-rule></div>
+
+        <div class="angle-toolbar">
+          <div class="angle-modes" role="tablist" aria-label="Cinematography classification mode">
+            <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-atlas-mode="size">
+              Shot Sizes
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-atlas-mode="angle">
+              Camera Angles
+            </button>
+          </div>
+
+          <div class="angle-filters" data-atlas-filters role="group" aria-label="Filter framing category"></div>
+        </div>
+
+        <div class="angle-brief" data-atlas-brief>
+          <strong data-atlas-heading>Wide Shots (4)</strong>
+          <p data-atlas-note>Sets the room before things fall apart.</p>
+        </div>
+
+        <div class="atlas-grid" data-atlas-grid></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         05. ABOUT & VIDEO OBJECTIVE (FITS ONE VIEWPORT)
+         ================================================================ -->
+    <section id="objective" class="objective" aria-labelledby="objective-title">
+      <div class="container">
+        <div class="sec-head">
+          <h2 id="objective-title" class="sec-title" data-mask-reveal>
+            <span class="mask-line"><span class="mask-inner">Why we made it.</span></span>
+          </h2>
+          <p class="sec-side" data-scroll-fade>
+            The message, the audience, and the brief in three quick hits.
+          </p>
+        </div>
+        <div class="sec-rule" data-draw-rule></div>
+
+        <div class="story-grid">
+          <figure class="story-photo" data-curtain-photo>
+            <div class="photo-aperture" data-cursor-media data-tilt-card>
+              <img src="src/media/scenes/s15-plant.webp"
+                alt="Golden-hour sunlight passing through a small plant in ROUTINE" loading="lazy" decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <figcaption class="photo-caption">
+              <span>00:50 · Sunlight doing 90% of the work</span>
+              <span>Sony a6700 · f/2.8</span>
+            </figcaption>
+          </figure>
+
+          <div class="story-notes">
+            <article class="story-card" data-slide-row>
+              <span class="story-num">01</span>
+              <div class="story-copy">
+                <h3>The message</h3>
+                <p>
+                  Creative work is messy. ROUTINE tracks a real student day:
+                  5:44 AM alarm, instant noodles, foosball detour, paper shot
+                  list, finished cut. Small chaotic habits still ship.
+                </p>
+              </div>
+            </article>
+
+            <article class="story-card" data-slide-row>
+              <span class="story-num">02</span>
+              <div class="story-copy">
+                <h3>Who it is for</h3>
+                <p>
+                  BINUS PPTI 23 peers surviving deadlines, student filmmakers,
+                  and Multimedia Systems lecturers checking if our video, audio,
+                  and type actually belong together.
+                </p>
+              </div>
+            </article>
+
+            <article class="story-card" data-slide-row>
+              <span class="story-num">03</span>
+              <div class="story-copy">
+                <h3>The brief</h3>
+                <p>
+                  Built for Semester 4 Multimedia Systems to prove live-action
+                  framing, layered stereo sound, and intentional typography
+                  working as one tight 68-second film.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         06. TECHNICAL SPECS RECEIPT (KODAK PAPER, FITS ONE VIEWPORT)
+         ================================================================ -->
+    <section id="specs" class="specs theme-paper" data-theme="paper" aria-labelledby="specs-title">
+      <div class="container">
+        <div class="sec-head">
+          <h2 id="specs-title" class="sec-title" data-mask-reveal>
+            <span class="mask-line"><span class="mask-inner">File receipt.</span></span>
+          </h2>
+          <div class="specs-right" data-scroll-fade>
+            <p class="sec-side">Read straight off the master MP4. Zero fluff.</p>
+            <button type="button" class="paper-copy-btn" data-copy-specs data-magnetic>
+              <span>Copy specs</span>
+              <svg class="ico-arrow ico-ur" aria-hidden="true"><use href="#ico-arrow-ur" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="sec-rule sec-rule-paper" data-draw-rule></div>
+
+        <dl class="receipt-list">
+          <div class="receipt-row" data-receipt-row>
+            <dt>Duration</dt>
+            <dd>
+              <strong>1 minute 8 seconds</strong>
+              <span class="receipt-meta">01:08 · 1,701 frames</span>
+            </dd>
+          </div>
+
+          <div class="receipt-row" data-receipt-row>
+            <dt>Resolution &amp; Aspect Ratio</dt>
+            <dd>
+              <strong>3840 × 2160 (4K UHD) · 16:9</strong>
+              <span class="receipt-meta">4K progressive</span>
+            </dd>
+          </div>
+
+          <div class="receipt-row" data-receipt-row>
+            <dt>Frame Rate</dt>
+            <dd>
+              <strong>25 fps Constant Frame Rate</strong>
+              <span class="receipt-meta">CFR · zero drift</span>
+            </dd>
+          </div>
+
+          <div class="receipt-row" data-receipt-row>
+            <dt>Audio Config</dt>
+            <dd>
+              <strong>Stereo (2.0), 48 kHz, 320 kbps AAC-LC</strong>
+              <span class="receipt-meta">8.9 LU · -4.4 dB peak</span>
+            </dd>
+          </div>
+
+          <div class="receipt-row" data-receipt-row>
+            <dt>File Format &amp; Container</dt>
+            <dd>
+              <strong>.MP4 (MPEG-4 Part 14)</strong>
+              <span class="receipt-meta">mp42 container</span>
+            </dd>
+          </div>
+
+          <div class="receipt-row" data-receipt-row>
+            <dt>Video &amp; Audio Codec</dt>
+            <dd>
+              <strong>H.264 (AVC) Main Profile + AAC-LC</strong>
+              <span class="receipt-meta">57.1 Mbps master</span>
+            </dd>
+          </div>
+
+          <div class="receipt-row" data-receipt-row>
+            <dt>Master File Size</dt>
+            <dd>
+              <strong>465.9 MB</strong>
+              <span class="receipt-meta">488,521,016 bytes</span>
+            </dd>
+          </div>
+
+          <div class="receipt-row" data-receipt-row>
+            <dt>Capture &amp; Editing Software</dt>
+            <dd>
+              <strong>Sony a6700 &amp; Tamron 17-70mm f/2.8</strong>
+              <span class="receipt-meta">Premiere Pro (editing) · DaVinci Resolve (color grading)</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         07. 4-PILLAR MULTIMEDIA BREAKDOWN (FITS ONE VIEWPORT)
+         ================================================================ -->
+    <section id="elements" class="elements" aria-labelledby="elements-title">
+      <div class="container">
+        <div class="sec-head">
+          <h2 id="elements-title" class="sec-title" data-mask-reveal>
+            <span class="mask-line"><span class="mask-inner">Four pillars.</span></span>
+          </h2>
+          <p class="sec-side" data-scroll-fade>
+            How and why each layer actually earns its spot in the cut.
+          </p>
+        </div>
+        <div class="sec-rule" data-draw-rule></div>
+
+        <div class="craft-grid">
+          <div class="craft-stage">
+            <div class="lens-viewport" data-still-box data-cursor-media>
+              <img class="lens-still is-active" data-still="0" src="src/media/scenes/s03-watch.webp"
+                alt="Blue dawn macro of a 5:44 AM watch in ROUTINE" loading="lazy" decoding="async" />
+              <img class="lens-still" data-still="1" src="src/media/scenes/s06-stove-flame.webp"
+                alt="Blue gas stove flame macro used for stereo foley in ROUTINE" loading="lazy" decoding="async" />
+              <img class="lens-still" data-still="2" src="src/media/poster.webp"
+                alt="Birds-eye finale with depth-masked red ROUTINE title and Kelompok 2 credit" loading="lazy"
+                decoding="async" />
+              <img class="lens-still" data-still="3" src="src/media/scenes/s18-resolve.webp"
+                alt="DaVinci Resolve node tree, color wheels, and RGB scopes grading ROUTINE" loading="lazy"
+                decoding="async" />
+              <span class="vf-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </div>
+
+            <div class="stage-bar">
+              <span class="stage-meta" data-still-meta>01 / 04 · 00:06 · DAWN WATCH MACRO</span>
+              <span class="stage-hint">
+                <span>Click frame for next</span>
+                <svg class="ico-arrow ico-right" aria-hidden="true"><use href="#ico-arrow-right" /></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="pillar-stack" role="tablist" aria-label="Four multimedia pillars">
+            <article class="pillar-item is-active" data-pillar-card="0" data-slide-row>
+              <button type="button" class="pillar-head" role="tab" aria-selected="true" aria-controls="pillar-body-0"
+                data-pillar-btn="0">
+                <span class="pillar-idx">01</span>
+                <span class="pillar-title">Live-Action Footage</span>
+                <span class="pillar-badge">Sony a6700 · f/2.8</span>
+              </button>
+              <div class="pillar-panel" id="pillar-body-0" role="tabpanel">
+                <p>
+                  <strong>How:</strong> Tight f/2.8 macros (watch, blue flame,
+                  pen nib) balanced with backlit wide shots and a birds-eye
+                  closing frame.
+                </p>
+                <p>
+                  <strong>Why:</strong> Lighting tracks the day without speech:
+                  blue dawn fatigue, warm desk focus, bright afternoon finish.
+                </p>
+                <div class="pillar-jumps">
+                  <button type="button" class="jump-pill" data-jump="6.5">
+                    <span>00:06 Watch</span>
+                    <svg class="ico-arrow ico-ur" aria-hidden="true"><use href="#ico-arrow-ur" /></svg>
+                  </button>
+                  <button type="button" class="jump-pill" data-jump="18.5">
+                    <span>00:18 Noodles</span>
+                    <svg class="ico-arrow ico-ur" aria-hidden="true"><use href="#ico-arrow-ur" /></svg>
+                  </button>
+                  <button type="button" class="jump-pill" data-jump="31.5">
+                    <span>00:31 Foosball</span>
+                    <svg class="ico-arrow ico-ur" aria-hidden="true"><use href="#ico-arrow-ur" /></svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article class="pillar-item" data-pillar-card="1" data-slide-row>
+              <button type="button" class="pillar-head" role="tab" aria-selected="false" aria-controls="pillar-body-1"
+                data-pillar-btn="1">
+                <span class="pillar-idx">02</span>
+                <span class="pillar-title">Audio &amp; Stereo Mix</span>
+                <span class="pillar-badge">48 kHz · 2.0</span>
+              </button>
+              <div class="pillar-panel" id="pillar-body-1" role="tabpanel" hidden>
+                <p>
+                  <strong>How:</strong> Centered deadpan voiceover, BGM ducked
+                  under speech, and panned foley (watch click, stove spark,
+                  foosball clacks, laptop snap) in 48 kHz / 320 kbps Stereo.
+                </p>
+                <p>
+                  <strong>Why:</strong> Stereo space and clean dynamics (8.9 LU,
+                  -4.4 dB peak) land every dry joke cleanly.
+                </p>
+                <div class="pillar-jumps">
+                  <button type="button" class="jump-pill" data-jump="16.8">
+                    <span>00:17 Stove flame</span>
+                    <svg class="ico-arrow ico-ur" aria-hidden="true"><use href="#ico-arrow-ur" /></svg>
+                  </button>
+                  <button type="button" class="jump-pill" data-jump="36.5">
+                    <span>00:36 Beat drop</span>
+                    <svg class="ico-arrow ico-ur" aria-hidden="true"><use href="#ico-arrow-ur" /></svg>
+                  </button>
+                  <button type="button" class="jump-pill" data-jump="56.5">
+                    <span>00:56 Laptop snap</span>
+                    <svg class="ico-arrow ico-ur" aria-hidden="true"><use href="#ico-arrow-ur" /></svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article class="pillar-item" data-pillar-card="2" data-slide-row>
+              <button type="button" class="pillar-head" role="tab" aria-selected="false" aria-controls="pillar-body-2"
+                data-pillar-btn="2">
+                <span class="pillar-idx">03</span>
+                <span class="pillar-title">Text &amp; Typography</span>
+                <span class="pillar-badge">Titles &amp; Subs</span>
+              </button>
+              <div class="pillar-panel" id="pillar-body-2" role="tabpanel" hidden>
+                <p>
+                  <strong>How:</strong> Warm yellow subtitles on every spoken
+                  line, real-world props (brief slide, paper "Shot List"),
+                  depth-masked red <em>ROUTINE</em> title, and lower credit.
+                </p>
+                <p>
+                  <strong>Why:</strong> Subtitles keep it watchable muted, and
+                  saving huge kinetic type for 01:05 makes the ending hit.
+                </p>
+                <div class="pillar-jumps">
+                  <button type="button" class="jump-pill" data-jump="2.6">
+                    <span>00:03 Brief slide</span>
+                    <svg class="ico-arrow ico-ur" aria-hidden="true"><use href="#ico-arrow-ur" /></svg>
+                  </button>
+                  <button type="button" class="jump-pill" data-jump="44.5">
+                    <span>00:44 Shot List</span>
+                    <svg class="ico-arrow ico-ur" aria-hidden="true"><use href="#ico-arrow-ur" /></svg>
+                  </button>
+                  <button type="button" class="jump-pill" data-jump="65.5">
+                    <span>01:05 Title lock</span>
+                    <svg class="ico-arrow ico-ur" aria-hidden="true"><use href="#ico-arrow-ur" /></svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article class="pillar-item" data-pillar-card="3" data-slide-row>
+              <button type="button" class="pillar-head" role="tab" aria-selected="false" aria-controls="pillar-body-3"
+                data-pillar-btn="3">
+                <span class="pillar-idx">04</span>
+                <span class="pillar-title">Color &amp; Kinetic Editing</span>
+                <span class="pillar-badge">Premiere + Resolve</span>
+              </button>
+              <div class="pillar-panel" id="pillar-body-3" role="tabpanel" hidden>
+                <p>
+                  <strong>How:</strong> 25 fps match-action cuts in Premiere
+                  Pro, node-based color grading and scopes balancing in DaVinci
+                  Resolve, exported as 4K H.264.
+                </p>
+                <p>
+                  <strong>Why:</strong> Tight cut rhythm holds 68 seconds fast
+                  and makes four campus rooms look like one continuous day.
+                </p>
+                <div class="pillar-jumps">
+                  <button type="button" class="jump-pill" data-jump="56.5">
+                    <span>00:56 Edit cut</span>
+                    <svg class="ico-arrow ico-ur" aria-hidden="true"><use href="#ico-arrow-ur" /></svg>
+                  </button>
+                  <button type="button" class="jump-pill" data-jump="61.4">
+                    <span>01:01 Resolve scopes</span>
+                    <svg class="ico-arrow ico-ur" aria-hidden="true"><use href="#ico-arrow-ur" /></svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Closing Frame -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-mark-wrap">
+          <div class="footer-word" data-footer-scrub>ROUTINE</div>
+          <p class="footer-signoff">
+            Kelompok 2 · PPTI 23 · Four people, one a6700, zero sleep.
+          </p>
+        </div>
+
+        <button type="button" class="btn-play-solid" data-play-hero data-magnetic>
+          <svg class="ico-arrow ico-up" aria-hidden="true"><use href="#ico-arrow-up" /></svg>
+          <span>Run it back</span>
+        </button>
+      </div>
+
+      <div class="footer-bottom">
+        <span>BINUS PPTI 23 · SEMESTER 4 MULTIMEDIA SYSTEMS</span>
+        <span>01:08 · 4K UHD 16:9 · 25 FPS CFR · STEREO 48 KHZ</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Local UMD GSAP + ScrollTrigger (Works over both http:// and direct file://) -->
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/ScrollTrigger.min.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+
+</html>

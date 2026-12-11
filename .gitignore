@@ -1,0 +1,4 @@
+node_modules/
+public/
+/gsap.min.js
+/ScrollTrigger.min.js
