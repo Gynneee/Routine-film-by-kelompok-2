@@ -20,7 +20,7 @@
 </head>
 
 <body>
-  
+
   <div class="film-grain" aria-hidden="true"></div>
 
   <div class="cinema-intro" data-cinema-intro aria-hidden="true">
@@ -67,6 +67,11 @@
           stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
 
+      <symbol id="ico-chev-up" viewBox="0 0 20 20">
+        <path d="M5.5 12.25L10 7.75L14.5 12.25" fill="none" stroke="currentColor" stroke-width="1.65"
+          stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+
       <symbol id="ico-chev-left" viewBox="0 0 20 20">
         <path d="M12.25 5.5L7.75 10L12.25 14.5" fill="none" stroke="currentColor" stroke-width="1.65"
           stroke-linecap="round" stroke-linejoin="round" />
@@ -100,7 +105,7 @@
   </div>
 
   <main id="top">
-    
+
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-media" data-hero-media>
         <video class="hero-ambient" id="hero-ambient" poster="src/media/poster.webp" muted loop playsinline autoplay
@@ -129,8 +134,8 @@
           <p class="hero-synopsis" data-hero-sub>
             Woke up at 5:44 AM to become a disciplined filmmaker. Immediately
             lost to instant noodles, a five-minute foosball break that lasted
-            three hours, and four dumbbell reps. Somehow a messy shot list
-            and a 2 AM DaVinci Resolve spiral turned it into an actual 68 second
+            three hours, and four dumbbell reps. Somehow turned a messy shot list
+            and a 2 AM DaVinci Resolve into an actual 68 second
             film.
           </p>
 
@@ -164,9 +169,9 @@
           <div class="nf-row-tools">
             <div class="nf-act-tabs" data-act-bar role="group" aria-label="Jump reel to film act">
               <span class="tab-glider" data-act-glider aria-hidden="true"></span>
-              <button type="button" class="nf-tab is-active" data-rail-act="0">Act I 5:44 AM</button>
-              <button type="button" class="nf-tab" data-rail-act="8">Act II Detour</button>
-              <button type="button" class="nf-tab" data-rail-act="13">Act III Panic</button>
+              <button type="button" class="nf-tab is-active" data-rail-act="0">Act I The Morning</button>
+              <button type="button" class="nf-tab" data-rail-act="8">Act II Distraction</button>
+              <button type="button" class="nf-tab" data-rail-act="13">Act III The Deadline</button>
             </div>
             <div class="nf-rail-arrows">
               <button type="button" class="rail-paddle" data-rail-prev aria-label="Previous scenes">
@@ -292,8 +297,8 @@
                 <h3>The message</h3>
                 <p>
                   Good work almost never starts looking neat. ROUTINE tracks one
-                  honest student day: a 5:44 AM alarm, instant noodles, an
-                  irresponsible foosball match, a scribbly shot list, and a
+                  honest student day from a 5:44 AM alarm, instant noodles, an
+                  irresponsible foosball match, a messy shot list, and a
                   finished cut. Messy habits still cross the finish line.
                 </p>
               </div>
@@ -304,10 +309,10 @@
               <div class="story-copy">
                 <h3>Who it is for</h3>
                 <p>
-                  BINUS PPTI 23 classmates running on fumes, student filmmakers
-                  over-lighting their bedrooms, and Multimedia Systems lecturers
-                  checking if our footage, audio, and type belong in the same
-                  room.
+                  Dedicated to PPTI students surviving on zero sleep, student filmmakers ruining
+                  their eyesight with 100% key lights in a tiny dorm room, and
+                  Multimedia Systems lecturers squinting at the screen to see
+                  if our audio sync and typography are legally allowed in the same timeline.
                 </p>
               </div>
             </article>
@@ -317,7 +322,7 @@
               <div class="story-copy">
                 <h3>The brief</h3>
                 <p>
-                  Built for Semester 4 Multimedia Systems to prove live-action
+                  Built for Semester 4 Multimedia Systems project to prove cinematic
                   framing, layered stereo audio, and deliberate typography can
                   work together in 68 seconds without turning into a boring
                   slideshow.
@@ -370,7 +375,7 @@
               <button type="button" class="pillar-head" role="tab" aria-selected="true" aria-controls="pillar-body-0"
                 data-pillar-btn="0">
                 <span class="pillar-idx">01</span>
-                <span class="pillar-title">Live-Action Footage</span>
+                <span class="pillar-title">Cinematic Footage</span>
                 <span class="pillar-badge">Sony a6700 / f/2.8</span>
               </button>
               <div class="pillar-panel" id="pillar-body-0" role="tabpanel">
@@ -381,7 +386,7 @@
                 </p>
                 <p>
                   <strong>Why:</strong> Lighting tells the clock without saying
-                  a word: cold blue 5:44 AM regret, warm desk panic, bright
+                  a word. Cold blue 5:44 AM regret, warm desk panic, bright
                   afternoon relief.
                 </p>
                 <div class="pillar-jumps">
@@ -612,38 +617,97 @@
             <dd class="receipt-meta">Premiere Pro (edit), DaVinci Resolve (grade)</dd>
           </div>
         </dl>
-
-        <div class="receipt-stamp">
-          <span data-scramble>FINAL_MULMEDPROJECT.MP4</span>
-          <div class="receipt-stamp-right">
-            <span>MULTIMEDIA SYSTEMS</span>
-          </div>
-        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="nf-gutter">
-      <div class="footer-top">
-        <div class="footer-mark-wrap">
-          <div class="footer-word" data-footer-scrub>ROUTINE</div>
-          <p class="footer-signoff">
-            Kelompok 2, PPTI 23. Four people, one Sony a6700, zero sleep.
-          </p>
+    <div class="footer-ink-glow" aria-hidden="true"></div>
+    <div class="nf-gutter footer-shell">
+      <div class="footer-grid">
+        <div class="footer-lead">
+          <h2 class="footer-statement">
+            Three people, one Sony a6700, zero sleep. Somehow still turned in a film.
+          </h2>
+
+          <div class="footer-reel-row">
+            <a class="footer-reel-thumb" href="watch.html" data-cursor-media aria-label="Watch ROUTINE full film">
+              <img src="src/media/scenes/s19-finale.webp" alt="ROUTINE birds-eye finale frame by BEUHH Production"
+                loading="lazy" decoding="async" />
+              <span class="footer-reel-tc">01:08</span>
+            </a>
+
+            <div class="footer-reel-meta">
+              <span class="footer-reel-label">SCREENING ROOM</span>
+              <span class="footer-reel-desc">4K master stream with scene scrubber.</span>
+              <a class="btn-play-solid btn-compact" href="watch.html" data-magnetic>
+                <svg class="ico-play" aria-hidden="true">
+                  <use href="#ico-play" />
+                </svg>
+                <span>Watch again</span>
+              </a>
+            </div>
+          </div>
         </div>
 
-        <a class="btn-play-solid" href="watch.html" data-magnetic>
-          <svg class="ico-play" aria-hidden="true">
-            <use href="#ico-play" />
-          </svg>
-          <span>Watch again</span>
-        </a>
+        <span class="footer-vrule" aria-hidden="true"></span>
+
+        <div class="footer-columns">
+          <nav class="footer-col" aria-label="Page sections">
+            <h3 class="footer-col-head">SECTIONS</h3>
+            <ul class="footer-list">
+              <li><a class="footer-link" href="#top"><span class="footer-idx">01</span><span>Film Preview</span></a>
+              </li>
+              <li><a class="footer-link" href="#scenes"><span class="footer-idx">02</span><span>All 19 Scenes</span></a>
+              </li>
+              <li><a class="footer-link" href="#angles"><span class="footer-idx">03</span><span>Framing &amp;
+                    Angles</span></a></li>
+              <li><a class="footer-link" href="#objective"><span class="footer-idx">04</span><span>Why We Made
+                    It</span></a></li>
+              <li><a class="footer-link" href="#elements"><span class="footer-idx">05</span><span>Four
+                    Pillars</span></a></li>
+              <li><a class="footer-link" href="#specs"><span class="footer-idx">06</span><span>File Receipt</span></a>
+              </li>
+            </ul>
+          </nav>
+
+          <div class="footer-col">
+            <h3 class="footer-col-head">PRODUCTION</h3>
+            <ul class="footer-list">
+              <li><a class="footer-link" href="watch.html"><span>Watch Full Film</span></a></li>
+              <li><a class="footer-link" href="https://youtu.be/OTWtXHBT84o" target="_blank"
+                  rel="noopener noreferrer"><span>Open on YouTube</span></a></li>
+              <li class="footer-credit">BEUHH Production</li>
+              <li class="footer-credit">Kelompok 2 / PPTI 23</li>
+            </ul>
+
+            <div class="footer-gear">
+              <span class="footer-gear-label">SHOT ON</span>
+              <img class="footer-sony-logo" src="src/media/sony-logo.svg" alt="Sony" width="96" height="17"
+                loading="lazy" decoding="async" />
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="footer-bottom">
-        <span>BINUS PPTI 23 / SEMESTER 4 MULTIMEDIA SYSTEMS</span>
-        <span>01:08 / 4K UHD 16:9 / 25 FPS CFR / STEREO 48 KHZ</span>
+      <div class="footer-monument">
+        <div class="footer-word-mask">
+          <div class="footer-word" data-footer-scrub aria-label="ROUTINE">
+            <span class="footer-ch" aria-hidden="true">R</span><span class="footer-ch" aria-hidden="true">O</span><span
+              class="footer-ch" aria-hidden="true">U</span><span class="footer-ch" aria-hidden="true">T</span><span
+              class="footer-ch" aria-hidden="true">I</span><span class="footer-ch" aria-hidden="true">N</span><span
+              class="footer-ch" aria-hidden="true">E</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-colophon">
+        <a class="footer-top-link" href="#top">
+          <span>Back to top</span>
+          <svg class="ico-chev ico-up" aria-hidden="true">
+            <use href="#ico-chev-up" />
+          </svg>
+        </a>
       </div>
     </div>
   </footer>

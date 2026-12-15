@@ -39,6 +39,7 @@ const filesToPublish = [
   "vendor/SplitText.min.js",
   "vendor/ScrambleTextPlugin.min.js",
   "src/media/poster.webp",
+  "src/media/sony-logo.svg",
   ...sceneFiles,
   "src/videos/routine-hero.mp4",
 ];

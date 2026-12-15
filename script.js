@@ -108,8 +108,8 @@
     if (!gliderEl || !containerEl || !activeEl) return;
     const cRect = containerEl.getBoundingClientRect();
     const aRect = activeEl.getBoundingClientRect();
-    const x = aRect.left - cRect.left;
-    const y = aRect.top - cRect.top;
+    const x = aRect.left - cRect.left + containerEl.scrollLeft;
+    const y = aRect.top - cRect.top + containerEl.scrollTop;
     const w = aRect.width;
     const h = aRect.height;
 
@@ -1793,49 +1793,22 @@
 
       const footerWord = document.querySelector("[data-footer-scrub]");
       if (footerWord) {
-        if (hasSplitText) {
-          const footerSplit = window.SplitText.create(footerWord, {
-            type: "words",
-            mask: "words",
-            wordsClass: "split-word",
-            aria: "auto",
-          });
-          splitInstances.push(footerSplit);
-
-          window.gsap.fromTo(
-            footerSplit.words,
-            { yPercent: 100, opacity: 0 },
-            {
-              yPercent: 0,
-              opacity: 1,
-              duration: 0.58,
-              ease: EASE_SNAP,
-              clearProps: "transform,opacity",
-              scrollTrigger: {
-                trigger: ".site-footer",
-                start: "top 92%",
-                once: true,
-              },
+        window.gsap.fromTo(
+          footerWord,
+          { yPercent: 100, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.68,
+            ease: EASE_SNAP,
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: ".footer-monument",
+              start: "top 94%",
+              once: true,
             },
-          );
-        } else {
-          window.gsap.fromTo(
-            footerWord,
-            { y: 16, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.52,
-              ease: EASE_SNAP,
-              clearProps: "transform,opacity",
-              scrollTrigger: {
-                trigger: ".site-footer",
-                start: "top 92%",
-                once: true,
-              },
-            },
-          );
-        }
+          },
+        );
       }
 
       return () => {
