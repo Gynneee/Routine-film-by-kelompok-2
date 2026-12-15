@@ -1,10 +1,3 @@
-/* ==================================================================
-   ROUTINE | Darkroom Cinema System (Obsidian + Paper + Crimson + Gold)
-   - Zero middle dots, zero status dots, zero diagonal arrow slop
-   - Lando Norris kinetic split-char & aperture reveals + Igloo telemetry decode
-   - Cozy Netflix-scrubber watch room + crisp 1080p media
-   ================================================================== */
-
 :root {
   --bg: #11100f;
   --bg-elev: #171513;
@@ -104,17 +97,15 @@ button {
   padding-right: var(--gutter);
 }
 
-/* ==================================================================
-   SPLIT-MASK REVEAL SUPPORT (UNCLIPPED DESCENDERS)
-   ================================================================== */
+.is-prism-shift img {
+  filter: url("#lens-prism") !important;
+}
+
 .split-word-mask {
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
 }
 
-/* ==================================================================
-   MINIMALIST CINEMA ICON PRIMITIVES
-   ================================================================== */
 .ico-play {
   width: 0.78rem;
   height: 0.78rem;
@@ -132,9 +123,6 @@ button {
   transition: transform 200ms var(--ease-out), color 180ms ease;
 }
 
-/* ==================================================================
-   SUBTLE ANALOG 35MM FILM GRAIN
-   ================================================================== */
 .film-grain {
   position: fixed;
   inset: 0;
@@ -145,9 +133,6 @@ button {
   background-size: 180px 180px;
 }
 
-/* ==================================================================
-   GPU-COMPOSITED NETFLIX-INSPIRED INTRO -> EXACT HERO FLIP MORPH
-   ================================================================== */
 .cinema-intro {
   position: fixed;
   inset: 0;
@@ -281,9 +266,6 @@ button {
   will-change: transform, opacity;
 }
 
-/* ==================================================================
-   LIQUID STRETCH BALL CURSOR (CENTERED 360 SPINNING PLAY ICON)
-   ================================================================== */
 .custom-cursor {
   position: fixed;
   z-index: 3000;
@@ -421,9 +403,6 @@ body.has-custom-cursor textarea {
   }
 }
 
-/* ==================================================================
-   PORTFOLIO-STYLE 60-SEGMENT TOP PROGRESS RULER
-   ================================================================== */
 .page-progress {
   position: fixed;
   z-index: 220;
@@ -476,9 +455,6 @@ body.has-custom-cursor textarea {
   background: var(--crimson);
 }
 
-/* ==================================================================
-   SHARED SECTION HEADINGS, RULES & TACTILE BUTTONS
-   ================================================================== */
 .mask-line {
   display: block;
   overflow: hidden;
@@ -631,7 +607,6 @@ body.has-custom-cursor textarea {
   }
 }
 
-/* Minimalist Cinema Cue Chips */
 .cue-btn {
   display: inline-flex;
   align-items: center;
@@ -679,9 +654,6 @@ body.has-custom-cursor textarea {
   }
 }
 
-/* ==================================================================
-   01. NETFLIX-STYLE CINEMA HERO (1080P LIVE VIDEO + FULL-LEFT GUTTER)
-   ================================================================== */
 .hero {
   position: relative;
   height: 100svh;
@@ -807,9 +779,6 @@ body.has-custom-cursor textarea {
   padding-top: 0.3rem;
 }
 
-/* ==================================================================
-   02. HORIZONTAL CINEMA REEL (ALL 19 SCENES + KINETIC CASCADE REVEAL)
-   ================================================================== */
 .nf-row-section {
   min-height: clamp(540px, 78dvh, 760px);
   display: flex;
@@ -1138,9 +1107,6 @@ body.has-custom-cursor textarea {
   font-size: 0.75rem;
 }
 
-/* ==================================================================
-   03. FRAMING & ANGLES (ZERO INDICATOR DOT + POSTERIZE SPOTLIGHT)
-   ================================================================== */
 .nf-spotlight-sec {
   min-height: 100svh;
   min-height: 100dvh;
@@ -1176,7 +1142,6 @@ body.has-custom-cursor textarea {
   gap: 0.65rem 1.85rem;
 }
 
-/* Clean Typographic Mode Toggle (Zero Dots!) */
 .nf-mode-inline {
   display: inline-flex;
   align-items: center;
@@ -1468,9 +1433,6 @@ body.has-custom-cursor textarea {
   }
 }
 
-/* ==================================================================
-   04. ABOUT & VIDEO OBJECTIVE (FIXED GENEROUS LINE CLEARANCE)
-   ================================================================== */
 .objective {
   min-height: 100svh;
   min-height: 100dvh;
@@ -1570,7 +1532,6 @@ body.has-custom-cursor textarea {
   gap: 0;
 }
 
-/* Generous padding-bottom on ALL 3 cards including last-child so hover line never crowds text */
 .story-card {
   position: relative;
   display: grid;
@@ -1636,9 +1597,6 @@ body.has-custom-cursor textarea {
   }
 }
 
-/* ==================================================================
-   05. FOUR MULTIMEDIA PILLARS (35MM PROJECTOR GATE + ACCORDION)
-   ================================================================== */
 .elements {
   min-height: 100svh;
   min-height: 100dvh;
@@ -1857,9 +1815,6 @@ body.has-custom-cursor textarea {
   }
 }
 
-/* ==================================================================
-   06. TECHNICAL FILE RECEIPT (TIGHT EDITORIAL PROPORTIONS, ZERO VOIDS)
-   ================================================================== */
 .specs {
   padding-top: clamp(3.25rem, 6vh, 4.75rem);
   padding-bottom: clamp(3.25rem, 6vh, 4.75rem);
@@ -2010,9 +1965,6 @@ body.has-custom-cursor textarea {
   }
 }
 
-/* ==================================================================
-   07. MINIMAL CLOSING FOOTER
-   ================================================================== */
 .site-footer {
   padding-top: clamp(3rem, 6vh, 4.75rem);
   padding-bottom: clamp(1.75rem, 3.5vh, 2.75rem);
@@ -2060,9 +2012,6 @@ body.has-custom-cursor textarea {
   font-size: 0.75rem;
 }
 
-/* ==================================================================
-   COZY MINIMALIST SCREENING ROOM + NETFLIX TIMELINE SCRUBBER (watch.html)
-   ================================================================== */
 .watch-body {
   position: relative;
   background: #0d0b0a;
@@ -2209,7 +2158,6 @@ body.watch-dimmed .watch-footer:hover {
   gap: 0.75rem;
 }
 
-/* Real Netflix-Style Proportional Timeline Scrubber + Preview Popover */
 .nf-scrub-wrap {
   position: relative;
   width: 100%;
@@ -2401,9 +2349,6 @@ body.watch-dimmed .watch-footer:hover {
   font-size: 0.75rem;
 }
 
-/* ==================================================================
-   RESPONSIVE BREAKPOINTS (LAPTOP, TABLET & PHONE)
-   ================================================================== */
 @media (max-width: 1040px) {
   .story-grid,
   .craft-grid {

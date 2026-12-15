@@ -23,7 +23,6 @@
     if (plugins.length) window.gsap.registerPlugin(...plugins);
   }
 
-  // OFF+BRAND (landonorris.com) & Abeto (igloo.inc) inspired physical easing curves
   const EASE_SNAP =
     hasGSAP && hasCustomEase
       ? window.CustomEase.create("landoSnap", "M0,0 C0.16,1 0.3,1 1,1")
@@ -48,6 +47,43 @@
     return svg;
   }
 
+  const prismRedOff = document.getElementById("prism-red-off");
+  const prismCyanOff = document.getElementById("prism-cyan-off");
+  let activePrismTween = null;
+  let activePrismHost = null;
+
+  function triggerPrismFlash(containerEl, durationSec = 0.54) {
+    if (!containerEl || REDUCED_MOTION || !hasGSAP) return;
+    if (activePrismTween) activePrismTween.kill();
+    if (activePrismHost && activePrismHost !== containerEl) {
+      activePrismHost.classList.remove("is-prism-shift");
+    }
+    activePrismHost = containerEl;
+    containerEl.classList.add("is-prism-shift");
+
+    const state = { shift: 4.5 };
+    const applyShift = () => {
+      const v = state.shift.toFixed(3);
+      if (prismRedOff) prismRedOff.setAttribute("dx", String(-v));
+      if (prismCyanOff) prismCyanOff.setAttribute("dx", String(v));
+    };
+    applyShift();
+
+    activePrismTween = window.gsap.to(state, {
+      shift: 0,
+      duration: durationSec,
+      ease: "expo.out",
+      onUpdate: applyShift,
+      onComplete: () => {
+        if (prismRedOff) prismRedOff.setAttribute("dx", "0");
+        if (prismCyanOff) prismCyanOff.setAttribute("dx", "0");
+        containerEl.classList.remove("is-prism-shift");
+        if (activePrismHost === containerEl) activePrismHost = null;
+        activePrismTween = null;
+      },
+    });
+  }
+
   function decodeTelemetry(el, targetText, duration = 0.38) {
     if (!el) return;
     const text = targetText !== undefined ? String(targetText) : el.textContent || "";
@@ -68,9 +104,6 @@
     });
   }
 
-  /* ------------------------------------------------------------------
-     Shared Gliding Indicator Helper
-     ------------------------------------------------------------------ */
   function positionGlider(gliderEl, containerEl, activeEl, immediate = false) {
     if (!gliderEl || !containerEl || !activeEl) return;
     const cRect = containerEl.getBoundingClientRect();
@@ -113,9 +146,6 @@
     }
   }
 
-  /* ------------------------------------------------------------------
-     1. Liquid Stretch Ball Cursor (Centered 360 Spinning Play Icon)
-     ------------------------------------------------------------------ */
   const customCursor = document.querySelector(".custom-cursor");
 
   if (customCursor && !REDUCED_MOTION && FINE_POINTER) {
@@ -234,9 +264,6 @@
     }
   }
 
-  /* ------------------------------------------------------------------
-     2. Cozy Screening Room + Netflix Timeline Scrubber (watch.html)
-     ------------------------------------------------------------------ */
   const ytIframe = document.getElementById("yt-player");
   if (ytIframe) {
     const YT_BASE = "https://www.youtube.com/embed/OTWtXHBT84o?si=Q0X2FY3EicLduNP7";
@@ -434,9 +461,6 @@
     return;
   }
 
-  /* ------------------------------------------------------------------
-     3. Portfolio 60-Segment Top Progress Bar
-     ------------------------------------------------------------------ */
   const pageProgress = document.querySelector("[data-page-progress]");
   const pageProgressTrack = document.querySelector("[data-page-progress-track]");
   const paperBand = document.querySelector("[data-theme='paper']");
@@ -484,9 +508,6 @@
   window.addEventListener("resize", syncPageProgress, { passive: true });
   syncPageProgress();
 
-  /* ------------------------------------------------------------------
-     4. Resilient Silent Hero Video Autoplay Guard
-     ------------------------------------------------------------------ */
   const heroAmbient = document.getElementById("hero-ambient");
   if (heroAmbient) {
     heroAmbient.muted = true;
@@ -503,9 +524,6 @@
     tryPlayHero();
   }
 
-  /* ------------------------------------------------------------------
-     5. Silky 60fps Netflix-Inspired Intro -> Exact 0.00px FLIP Morph
-     ------------------------------------------------------------------ */
   const cinemaIntro = document.querySelector("[data-cinema-intro]");
   const heroWordEl = document.querySelector("[data-hero-word]");
   const heroSubs = document.querySelectorAll("[data-hero-sub]");
@@ -608,15 +626,15 @@
             {
               x: (i) => (i - 4) * Math.max(70, window.innerWidth * 0.095),
               opacity: 0,
-              duration: 0.66,
-              stagger: { amount: 0.12, from: "center" },
-              ease: "power3.inOut",
+              duration: 0.78,
+              stagger: { amount: 0.14, from: "center" },
+              ease: "power2.inOut",
             },
             0.78,
           )
           .to(
             introBg,
-            { opacity: 0, duration: 0.58, ease: "power2.out" },
+            { opacity: 0, duration: 0.72, ease: "power2.inOut" },
             0.82,
           )
           .to(
@@ -670,9 +688,6 @@
 
   runCinemaIntro();
 
-  /* ------------------------------------------------------------------
-     6. Master 19-Scene Dataset (Zero Middle Dots!)
-     ------------------------------------------------------------------ */
   const SCENE_DATA = [
     {
       num: "01",
@@ -680,12 +695,12 @@
       sec: 1,
       img: "src/media/scenes/s01-brief-faces.webp",
       title: "Classroom brief",
-      quip: "Nodding like we understood the brief.",
+      quip: "Nodding politely. Retaining nothing.",
       size: "medium",
       sizeLabel: "Medium Close-Up",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "Eye-level three-shot reads deadpan silence before the slide drops.",
+      why: "Eye-level three-shot catches the exact second everyone pretends to understand the brief.",
     },
     {
       num: "02",
@@ -693,12 +708,12 @@
       sec: 3,
       img: "src/media/scenes/s02-brief-screen.webp",
       title: "Assignment slide",
-      quip: "The slide that cancelled our weekend.",
+      quip: "There goes the weekend.",
       size: "wide",
       sizeLabel: "Wide Shot",
       angle: "low",
       angleLabel: "Low Angle",
-      why: "Silhouetted wide frame makes the projector loom over the whole room.",
+      why: "Silhouetted low-angle wide shot makes one PowerPoint slide feel like a boss fight.",
     },
     {
       num: "03",
@@ -706,12 +721,12 @@
       sec: 6,
       img: "src/media/scenes/s03-watch.webp",
       title: "5:44 AM watch",
-      quip: "5:44 AM. Pure delusion.",
+      quip: "5:44 AM. Nobody asked for this.",
       size: "ecu",
       sizeLabel: "Extreme Close-Up",
       angle: "high",
       angleLabel: "High Angle",
-      why: "Blue dawn light + macro dial establishes exhaustion in one frame.",
+      why: "Cold blue dawn light and a tight f/2.8 macro prove we actually woke up early once.",
     },
     {
       num: "04",
@@ -719,12 +734,12 @@
       sec: 12,
       img: "src/media/scenes/s04-calendar.webp",
       title: "Red deadline",
-      quip: "Circling a deadline buys zero hours.",
+      quip: "Red ink adds zero extra hours.",
       size: "closeup",
       sizeLabel: "Close-Up",
       angle: "high",
       angleLabel: "High Angle",
-      why: "High desk angle turns a cheap red pen into real ticking stakes.",
+      why: "High desk angle turns circling one date into a low-budget thriller.",
     },
     {
       num: "05",
@@ -732,12 +747,12 @@
       sec: 14,
       img: "src/media/scenes/s05-abyss.webp",
       title: "Bedroom void",
-      quip: "Mandatory stare into the void.",
+      quip: "Ten minutes of staring at nothing.",
       size: "medium",
       sizeLabel: "Medium Shot",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "Cold window light vs one warm lamp splits the frame in half.",
+      why: "Cold window daylight against one warm lamp splits the frame cleanly in half.",
     },
     {
       num: "06",
@@ -745,12 +760,12 @@
       sec: 17,
       img: "src/media/scenes/s06-stove-flame.webp",
       title: "Gas burner spark",
-      quip: "Michelin flame for cheap noodles.",
+      quip: "Action-movie flame for instant noodles.",
       size: "ecu",
       sizeLabel: "Extreme Close-Up",
       angle: "low",
       angleLabel: "Low Angle",
-      why: "Burner-level macro makes boiling water look like an action film.",
+      why: "Burner-level extreme close-up makes boiling water look wildly overqualified.",
     },
     {
       num: "07",
@@ -758,12 +773,12 @@
       sec: 18,
       img: "src/media/scenes/s07-noodles.webp",
       title: "Boiling noodles",
-      quip: "Peak nutrition. Luxury framing.",
+      quip: "Fine dining on a student budget.",
       size: "closeup",
       sizeLabel: "Close-Up",
       angle: "birdseye",
       angleLabel: "Birds-Eye",
-      why: "90 degree overhead turns student instant noodles into food cinema.",
+      why: "Flat 90 degree birds-eye framing treats ninety-cent noodles like a cooking show.",
     },
     {
       num: "08",
@@ -771,12 +786,12 @@
       sec: 21,
       img: "src/media/scenes/s08-dumbbell.webp",
       title: "Four reps",
-      quip: "Four reps. Basically an athlete.",
+      quip: "Four reps. Call it a workout.",
       size: "medium",
       sizeLabel: "Medium Close-Up",
       angle: "low",
       angleLabel: "Low Angle",
-      why: "Inverted low angle sells the joke of doing four reps and quitting.",
+      why: "Inverted low angle sells the delusion of lifting a dumbbell four times and quitting.",
     },
     {
       num: "09",
@@ -784,12 +799,12 @@
       sec: 25,
       img: "src/media/scenes/s09-brainstorm.webp",
       title: "Group brainstorm",
-      quip: "Laptop open. Zero actual plan.",
+      quip: "Three laptops open. Zero ideas.",
       size: "wide",
       sizeLabel: "Wide Shot",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "Backlit wide room establishes all three teammates stalling together.",
+      why: "Backlit wide shot frames the whole team aggressively thinking about nothing.",
     },
     {
       num: "10",
@@ -797,12 +812,12 @@
       sec: 28,
       img: "src/media/scenes/s10-foosball-wide.webp",
       title: "Foosball break",
-      quip: "Five-minute break. Allegedly.",
+      quip: "Five-minute break. Emotionally forty.",
       size: "wide",
       sizeLabel: "Wide Shot",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "Full window grid framing captures the entire procrastination detour.",
+      why: "Wide window-grid framing documents the exact moment the schedule died.",
     },
     {
       num: "11",
@@ -810,12 +825,12 @@
       sec: 31,
       img: "src/media/scenes/s11-foosball-macro.webp",
       title: "Red striker",
-      quip: "Losing at foosball in f/2.8.",
+      quip: "Losing badly, but in f/2.8.",
       size: "ecu",
       sizeLabel: "Extreme Close-Up",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "Shallow f/2.8 focus pops the red plastic figurine straight off the table.",
+      why: "Shallow depth of field gives a plastic foosball man more focus than our assignment.",
     },
     {
       num: "12",
@@ -823,12 +838,12 @@
       sec: 36,
       img: "src/media/scenes/s12-desk-pen.webp",
       title: "Desk reset",
-      quip: "Behind schedule. Grab the pen.",
+      quip: "Panic kicked in. Grabbed a pen.",
       size: "closeup",
       sizeLabel: "Close-Up",
       angle: "high",
       angleLabel: "High Angle",
-      why: "High angle marks the pivot from stalling to finally getting work done.",
+      why: "High angle marks the sudden switch from stalling to actually making a film.",
     },
     {
       num: "13",
@@ -836,12 +851,12 @@
       sec: 41,
       img: "src/media/scenes/s13-pen-nib.webp",
       title: "Pen nib macro",
-      quip: "Unnecessary drama for a ballpoint.",
+      quip: "Unnecessary cinema for a cheap pen.",
       size: "ecu",
       sizeLabel: "Extreme Close-Up",
       angle: "low",
       angleLabel: "Low Angle",
-      why: "Paper-level macro turns a regular pen into a sword unsheathing.",
+      why: "Paper-level macro shoots a regular ballpoint like an anime sword draw.",
     },
     {
       num: "14",
@@ -849,12 +864,12 @@
       sec: 44,
       img: "src/media/scenes/s14-shotlist-focus.webp",
       title: "Shot list focus",
-      quip: "Shot list written. Hoping it works.",
+      quip: "Wrote a list. Prayed it worked.",
       size: "ecu",
       sizeLabel: "Extreme Close-Up",
       angle: "pov",
       angleLabel: "POV / OTS",
-      why: "Shallow foreground focus pulls straight onto the written shot list.",
+      why: "Shallow rack focus lands straight on the paper shot list from the writer's POV.",
     },
     {
       num: "15",
@@ -862,12 +877,12 @@
       sec: 50,
       img: "src/media/scenes/s15-plant.webp",
       title: "Sunlit plant",
-      quip: "Picked the room for this plant.",
+      quip: "Booked the whole room for this plant.",
       size: "closeup",
       sizeLabel: "Close-Up",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "Golden-hour backlight gives the montage one quiet visual breather.",
+      why: "Golden-hour backlight gives the montage two seconds to breathe before edit chaos.",
     },
     {
       num: "16",
@@ -875,12 +890,12 @@
       sec: 52,
       img: "src/media/scenes/s16-phone-rig.webp",
       title: "Monitor POV",
-      quip: "Filming ourselves filming ourselves.",
+      quip: "Filming a camera filming us.",
       size: "medium",
       sizeLabel: "Medium Close-Up",
       angle: "pov",
       angleLabel: "POV / OTS",
-      why: "Frame inside a frame shows the real behind-the-scenes rig in action.",
+      why: "Frame inside a frame shows the real rig setup without pretending we had a big crew.",
     },
     {
       num: "17",
@@ -888,12 +903,12 @@
       sec: 56,
       img: "src/media/scenes/s17-laptop-close.webp",
       title: "Laptop snap",
-      quip: "One laptop snap into edit mode.",
+      quip: "One dramatic lid shut into editing.",
       size: "closeup",
       sizeLabel: "Close-Up",
       angle: "low",
       angleLabel: "Low Angle",
-      why: "Table-height angle gives the lid shut enough force to launch post.",
+      why: "Table-height low angle turns closing a laptop into the hard cut into post.",
     },
     {
       num: "18",
@@ -901,12 +916,12 @@
       sec: 61,
       img: "src/media/scenes/s18-resolve.webp",
       title: "DaVinci scopes",
-      quip: "Way too many DaVinci nodes.",
+      quip: "Twelve nodes to fix one lamp.",
       size: "medium",
       sizeLabel: "Medium Close-Up",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "Direct eye-level monitor shot layered with live wheels and scopes.",
+      why: "Eye-level monitor shot shows the real Resolve wheels and RGB scopes doing heavy lifting.",
     },
     {
       num: "19",
@@ -914,18 +929,15 @@
       sec: 65,
       img: "src/media/scenes/s19-finale.webp",
       title: "High-five finale",
-      quip: "We survived Semester 4.",
+      quip: "Somehow submitted before midnight.",
       size: "wide",
       sizeLabel: "Wide Shot",
       angle: "birdseye",
       angleLabel: "Birds-Eye",
-      why: "Full overhead clears space for the depth-masked red ROUTINE title.",
+      why: "Full overhead wide leaves clean room for the depth-masked red ROUTINE title.",
     },
   ];
 
-  /* ------------------------------------------------------------------
-     7. 19-Scene Horizontal Cinema Reel (#scenes: Clean Drag + Act Jumps)
-     ------------------------------------------------------------------ */
   const sceneRail = document.querySelector("[data-scene-rail]");
   const railCounter = document.querySelector("[data-rail-counter]");
   const railFill = document.querySelector("[data-rail-fill]");
@@ -1034,7 +1046,6 @@
       { passive: true },
     );
 
-    // Smooth pointer drag-to-scroll on desktop without intercepting real clicks
     let isDragging = false;
     let dragMoved = false;
     let dragStartX = 0;
@@ -1120,22 +1131,19 @@
     });
   }
 
-  /* ------------------------------------------------------------------
-     8. Framing & Camera Angles Spotlight + Sliding Pill Selector (#angles)
-     ------------------------------------------------------------------ */
   const ATLAS_CONFIG = {
     size: [
-      { key: "wide", label: "Wide Shot", count: 4, heading: "Wide Shots (4)", note: "Sets the room before things fall apart." },
-      { key: "medium", label: "Medium", count: 5, heading: "Medium Shots (5)", note: "Faces, deadpan reactions, and four lazy reps." },
-      { key: "closeup", label: "Close-Up", count: 5, heading: "Close-Ups (5)", note: "Single props carrying the whole beat." },
-      { key: "ecu", label: "Extreme Close-Up", count: 5, heading: "Extreme Close-Ups (5)", note: "Tamron 17-70mm f/2.8 right on top of mundane objects." },
+      { key: "wide", label: "Wide Shot", count: 4, heading: "Wide Shots (4)", note: "Shows the whole room right before productivity leaves it." },
+      { key: "medium", label: "Medium", count: 5, heading: "Medium Shots (5)", note: "Blank stares, fake confidence, and four questionable dumbbell reps." },
+      { key: "closeup", label: "Close-Up", count: 5, heading: "Close-Ups (5)", note: "Cheap everyday objects treated like museum pieces." },
+      { key: "ecu", label: "Extreme Close-Up", count: 5, heading: "Extreme Close-Ups (5)", note: "A Tamron 17-70mm f/2.8 way too close to things that do not deserve it." },
     ],
     angle: [
-      { key: "birdseye", label: "Birds-Eye", count: 2, heading: "Birds-Eye (2)", note: "Straight 90 degree overhead for noodles and the closing high five." },
-      { key: "high", label: "High Angle", count: 3, heading: "High Angle (3)", note: "Looking down at watches, deadlines, and notebooks." },
-      { key: "low", label: "Low Angle", count: 5, heading: "Low & Inverted (5)", note: "Desk-level and upside-down angles making small beats dramatic." },
-      { key: "eye", label: "Eye Level", count: 7, heading: "Eye Level (7)", note: "Honest documentary height for talking, stalling, and grading." },
-      { key: "pov", label: "POV / OTS", count: 2, heading: "POV & OTS (2)", note: "Behind the pen nib and behind the monitor rig." },
+      { key: "birdseye", label: "Birds-Eye", count: 2, heading: "Birds-Eye (2)", note: "Dead-center 90 degree overhead for cheap noodles and a rare win." },
+      { key: "high", label: "High Angle", count: 3, heading: "High Angle (3)", note: "Looking down on bad alarms, worse deadlines, and zero plans." },
+      { key: "low", label: "Low Angle", count: 5, heading: "Low & Inverted (5)", note: "Camera on the floor so a ballpoint pen looks vaguely heroic." },
+      { key: "eye", label: "Eye Level", count: 7, heading: "Eye Level (7)", note: "Honest documentary height for stalling, losing, and color grading." },
+      { key: "pov", label: "POV / OTS", count: 2, heading: "POV & OTS (2)", note: "Right behind the pen nib and straight through our own camera rig." },
     ],
   };
 
@@ -1169,17 +1177,22 @@
     positionGlider(atlasGlider, atlasBar, activeBtn, immediate);
   }
 
-  function showSpotlightScene(item, animate = true) {
-    if (!item || (currentSpotScene && currentSpotScene.num === item.num && animate)) return;
+  function showSpotlightScene(item, animate = true, force = false) {
+    if (!item || (!force && currentSpotScene && currentSpotScene.num === item.num && animate)) return;
     currentSpotScene = item;
 
-    if (spotPrimary) {
-      spotPrimary.textContent = atlasMode === "size" ? item.sizeLabel : item.angleLabel;
+    const primaryText = atlasMode === "size" ? item.sizeLabel : item.angleLabel;
+    const secondaryText = atlasMode === "size" ? item.angleLabel : item.sizeLabel;
+
+    if (animate && !REDUCED_MOTION) {
+      if (spotPrimary) decodeTelemetry(spotPrimary, primaryText, 0.36);
+      if (spotAngle) decodeTelemetry(spotAngle, secondaryText, 0.38);
+      if (spotTc) decodeTelemetry(spotTc, item.tc, 0.34);
+    } else {
+      if (spotPrimary) spotPrimary.textContent = primaryText;
+      if (spotAngle) spotAngle.textContent = secondaryText;
+      if (spotTc) spotTc.textContent = item.tc;
     }
-    if (spotAngle) {
-      spotAngle.textContent = atlasMode === "size" ? item.angleLabel : item.sizeLabel;
-    }
-    if (spotTc) spotTc.textContent = item.tc;
     if (spotTitle) spotTitle.textContent = item.title;
     if (spotWhy) spotWhy.textContent = item.why;
     if (spotWatch) {
@@ -1196,6 +1209,7 @@
       nextImg.alt = `${item.title} (${item.sizeLabel}, ${item.angleLabel})`;
 
       if (animate && hasGSAP && !REDUCED_MOTION) {
+        triggerPrismFlash(spotStageEl, 0.56);
         prevImg.classList.remove("is-active");
         prevImg.classList.add("is-under");
         nextImg.classList.remove("is-under");
@@ -1203,24 +1217,27 @@
 
         window.gsap.to(prevImg, {
           xPercent: -3,
-          duration: 0.4,
-          ease: EASE_SNAP,
+          opacity: 0.25,
+          duration: 0.52,
+          ease: EASE_GLIDE,
           overwrite: "auto",
         });
 
         window.gsap.fromTo(
           nextImg,
-          { clipPath: "inset(0% 0% 0% 100%)", xPercent: 3 },
+          { clipPath: "inset(0% 0% 0% 100%)", xPercent: 3, scale: 1.035, opacity: 0.78 },
           {
             clipPath: "inset(0% 0% 0% 0%)",
             xPercent: 0,
-            duration: 0.44,
-            ease: EASE_SNAP,
+            scale: 1,
+            opacity: 1,
+            duration: 0.56,
+            ease: EASE_GLIDE,
             overwrite: "auto",
             onComplete: () => {
               prevImg.classList.remove("is-under");
-              window.gsap.set(prevImg, { clearProps: "clipPath,transform" });
-              window.gsap.set(nextImg, { clearProps: "clipPath,transform" });
+              window.gsap.set(prevImg, { clearProps: "clipPath,transform,opacity" });
+              window.gsap.set(nextImg, { clearProps: "clipPath,transform,opacity" });
             },
           },
         );
@@ -1313,7 +1330,7 @@
     });
 
     if (matches[0]) {
-      showSpotlightScene(matches[0], animate);
+      showSpotlightScene(matches[0], animate, animate);
     }
   }
 
@@ -1337,9 +1354,6 @@
   renderAtlasFilters(true);
   renderAtlasStrip(false);
 
-  /* ------------------------------------------------------------------
-     9. 4-Pillar 35mm Projector Gate Wipe & Accordion (#elements)
-     ------------------------------------------------------------------ */
   const pillarCards = Array.from(document.querySelectorAll("[data-pillar-card]"));
   const pillarBtns = Array.from(document.querySelectorAll("[data-pillar-btn]"));
   const stillImgs = Array.from(document.querySelectorAll("[data-still]"));
@@ -1348,10 +1362,10 @@
   const craftStageEl = document.querySelector("[data-stage-reveal]");
 
   const PILLAR_META = [
-    "01 / 04  00:06  DAWN WATCH MACRO",
-    "02 / 04  00:17  STOVE FLAME FOLEY",
-    "03 / 04  01:05  MASKED KINETIC TITLE",
-    "04 / 04  01:01  DAVINCI RESOLVE SCOPES",
+    "01 / 04  00:06  5:44 AM WATCH MACRO",
+    "02 / 04  00:17  STOVE SPARK FOLEY",
+    "03 / 04  01:05  BIG RED TITLE LOCK",
+    "04 / 04  01:01  RESOLVE COLOR SPIRAL",
   ];
   let activePillar = 0;
 
@@ -1370,16 +1384,17 @@
     });
 
     if (stillMetaEl) {
-      decodeTelemetry(stillMetaEl, PILLAR_META[idx] || PILLAR_META[0], 0.36);
+      decodeTelemetry(stillMetaEl, PILLAR_META[idx] || PILLAR_META[0], 0.4);
     }
 
     const prevImg = stillImgs[prevIdx];
     const nextImg = stillImgs[idx];
     if (nextImg && hasGSAP && !REDUCED_MOTION) {
+      triggerPrismFlash(craftStageEl, 0.54);
       stillImgs.forEach((img, i) => {
         if (i !== prevIdx && i !== idx) {
           img.classList.remove("is-active", "is-under");
-          window.gsap.set(img, { clearProps: "clipPath,transform" });
+          window.gsap.set(img, { clearProps: "clipPath,transform,opacity" });
         }
       });
 
@@ -1388,8 +1403,9 @@
         prevImg.classList.add("is-under");
         window.gsap.to(prevImg, {
           xPercent: -3,
-          duration: 0.38,
-          ease: EASE_SNAP,
+          opacity: 0.25,
+          duration: 0.48,
+          ease: EASE_GLIDE,
           overwrite: "auto",
         });
       }
@@ -1398,19 +1414,21 @@
       nextImg.classList.add("is-active");
       window.gsap.fromTo(
         nextImg,
-        { clipPath: "inset(0% 0% 0% 100%)", xPercent: 3 },
+        { clipPath: "inset(0% 0% 0% 100%)", xPercent: 3, scale: 1.035, opacity: 0.78 },
         {
           clipPath: "inset(0% 0% 0% 0%)",
           xPercent: 0,
-          duration: 0.42,
-          ease: EASE_SNAP,
+          scale: 1,
+          opacity: 1,
+          duration: 0.54,
+          ease: EASE_GLIDE,
           overwrite: "auto",
           onComplete: () => {
             if (prevImg) {
               prevImg.classList.remove("is-under");
-              window.gsap.set(prevImg, { clearProps: "clipPath,transform" });
+              window.gsap.set(prevImg, { clearProps: "clipPath,transform,opacity" });
             }
-            window.gsap.set(nextImg, { clearProps: "clipPath,transform" });
+            window.gsap.set(nextImg, { clearProps: "clipPath,transform,opacity" });
           },
         },
       );
@@ -1432,9 +1450,6 @@
     setActivePillar((activePillar + 1) % pillarBtns.length);
   });
 
-  /* ------------------------------------------------------------------
-     10. Copy Technical Specs Receipt
-     ------------------------------------------------------------------ */
   const copySpecsBtn = document.querySelector("[data-copy-specs]");
   if (copySpecsBtn) {
     const specText = [
@@ -1445,7 +1460,7 @@
       "Audio Config: Stereo (2.0), 48 kHz, 320 kbps AAC-LC",
       "File Format & Container: .MP4 (MPEG-4 Part 14, mp42)",
       "Video & Audio Codec: H.264 (AVC) Main Profile + AAC-LC (57.1 Mbps)",
-      "Master File Size: 465.9 MB (488,521,016 bytes)",
+      "Master File Size: 465.7 MB (488,317,680 bytes)",
       "Capture & Editing Software: Sony a6700 & Tamron 17-70mm f/2.8, Premiere Pro (editing), DaVinci Resolve (color grading)",
     ].join("\n");
 
@@ -1477,12 +1492,6 @@
     });
   }
 
-  /* ------------------------------------------------------------------
-     11. Calm, Grounded Editorial Scroll Reveals (Zero Parallax Dizziness)
-     - Clean SplitText word-mask rises (zero rotation, zero scrub drift)
-     - Soft single-axis media unveils (zero blur, zero RGB shift, micro scale)
-     - Subtle ScrambleText decode on select telemetry markers only
-     ------------------------------------------------------------------ */
   function initCinemaReveals() {
     if (!hasGSAP || !hasST || REDUCED_MOTION) return;
 
@@ -1491,7 +1500,6 @@
     mm.add("(min-width: 1px)", () => {
       const splitInstances = [];
 
-      // 01. Clean Masked Word-by-Word Section Headings (Zero Rotation)
       document.querySelectorAll("[data-split-heading]").forEach((heading) => {
         const triggerEl = heading.closest("section") || heading;
         if (hasSplitText) {
@@ -1540,7 +1548,6 @@
         }
       });
 
-      // Quiet Architectural Hairlines
       document.querySelectorAll("[data-draw-rule]").forEach((rule) => {
         window.gsap.fromTo(
           rule,
@@ -1558,7 +1565,6 @@
         );
       });
 
-      // Side Descriptions (Calm Short Rise)
       document.querySelectorAll("[data-scroll-fade]").forEach((el) => {
         window.gsap.fromTo(
           el,
@@ -1578,7 +1584,6 @@
         );
       });
 
-      // Subtle Telemetry Decode on Accent Labels Only
       document.querySelectorAll("[data-scramble]").forEach((el) => {
         const finalText = el.textContent || "";
         window.ScrollTrigger.create({
@@ -1589,7 +1594,6 @@
         });
       });
 
-      // 02. #scenes: Calm Staggered Card Arrival (Single Vertical Axis)
       if (sceneRail) {
         const introPosters = Array.from(sceneRail.querySelectorAll(".nf-poster")).slice(0, 5);
         window.gsap.fromTo(
@@ -1611,7 +1615,6 @@
         );
       }
 
-      // 03. #angles: Grounded Soft Curtain Unveil + Calm Thumbnail Settle
       if (spotStageEl) {
         const spotActiveImg = spotStageEl.querySelector(".nf-spot-img.is-active");
         const anglesTl = window.gsap.timeline({
@@ -1674,7 +1677,6 @@
         });
       }
 
-      // 04. #objective: Steady Curtain Reveal (Zero Scrub Parallax!)
       const storyPhotoWrap = document.querySelector("[data-curtain-photo]");
       const storyAperture = storyPhotoWrap?.querySelector(".photo-aperture");
       const storyImg = storyPhotoWrap?.querySelector("img");
@@ -1732,7 +1734,6 @@
         },
       });
 
-      // 05. #elements: Soft Frame Reveal + Unified Vertical Pillar Settle
       if (craftStageEl) {
         window.gsap.fromTo(
           craftStageEl,
@@ -1771,7 +1772,6 @@
         },
       });
 
-      // 06. #specs: Crisp Calm Ledger Cascade (Zero Text Buzzing)
       window.ScrollTrigger.batch("[data-receipt-row]", {
         start: "top 92%",
         once: true,
@@ -1791,7 +1791,6 @@
         },
       });
 
-      // 07. Footer: Calm One-Time Word Mask Rise (No Continuous Scrub Bounce)
       const footerWord = document.querySelector("[data-footer-scrub]");
       if (footerWord) {
         if (hasSplitText) {

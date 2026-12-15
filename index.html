@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ROUTINE | 01:08 Short Film</title>
+  <title>ROUTINE | Short Film</title>
   <meta name="description"
     content="ROUTINE (01:08), a 4K Multimedia Systems short film by Kelompok 2 (PPTI 23). All 19 scenes, framing study, four multimedia pillars, and technical receipt." />
   <meta name="theme-color" content="#11100f" />
@@ -20,10 +20,9 @@
 </head>
 
 <body>
-  <!-- Subtle Analog 35mm Film Grain -->
+  
   <div class="film-grain" aria-hidden="true"></div>
 
-  <!-- GPU-Composited Netflix-Inspired Intro -> Exact Hero FLIP Morph -->
   <div class="cinema-intro" data-cinema-intro aria-hidden="true">
     <div class="intro-backdrop" data-intro-bg></div>
     <div class="intro-bars" data-intro-bars>
@@ -38,15 +37,24 @@
       <span class="intro-bar bar-deep"></span>
     </div>
     <div class="intro-word" data-intro-word>ROUTINE</div>
-    <div class="intro-subline" data-intro-sub>KELOMPOK 2 ORIGINAL / 01:08</div>
+    <div class="intro-subline" data-intro-sub>BEUHH PRODUCTION ORIGINAL / 01:08</div>
   </div>
 
-  <!-- Cinema SVG Sprite, Liquid Cursor Filter & Analog Posterize LUT Filter -->
   <svg class="svg-defs" aria-hidden="true" focusable="false">
     <defs>
       <filter id="liquid-cursor-filter" x="-80%" y="-80%" width="260%" height="260%">
         <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
         <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 18 -7" result="goo" />
+      </filter>
+
+      <filter id="lens-prism" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+          result="red" />
+        <feOffset id="prism-red-off" in="red" dx="0" dy="0" result="redShift" />
+        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"
+          result="cyan" />
+        <feOffset id="prism-cyan-off" in="cyan" dx="0" dy="0" result="cyanShift" />
+        <feBlend in="redShift" in2="cyanShift" mode="screen" />
       </filter>
 
       <symbol id="ico-play" viewBox="0 0 16 16">
@@ -77,7 +85,6 @@
     </defs>
   </svg>
 
-  <!-- Liquid Stretch Ball Cursor (Spins into Centered Play Triangle over Media) -->
   <div class="custom-cursor" aria-hidden="true">
     <span class="cursor-blob"></span>
     <span class="cursor-point">
@@ -87,20 +94,17 @@
     </span>
   </div>
 
-  <!-- Portfolio-Style 60-Segment Tick Progress Bar Along Top Edge -->
   <div class="page-progress" data-page-progress role="progressbar" aria-label="Page reading progress"
     aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0">
     <span class="page-progress-track" data-page-progress-track aria-hidden="true"></span>
   </div>
 
   <main id="top">
-    <!-- ================================================================
-         01. NETFLIX-STYLE CINEMA HERO (FULL-LEFT GUTTER + 1080P HERO MP4)
-         ================================================================ -->
+    
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-media" data-hero-media>
-        <video class="hero-ambient" id="hero-ambient" poster="src/media/poster.webp" muted loop playsinline
-          autoplay preload="auto" aria-hidden="true">
+        <video class="hero-ambient" id="hero-ambient" poster="src/media/poster.webp" muted loop playsinline autoplay
+          preload="auto" aria-hidden="true">
           <source src="src/videos/routine-hero.mp4" type="video/mp4" />
         </video>
         <div class="hero-blur-fade" aria-hidden="true"></div>
@@ -114,7 +118,7 @@
           </h1>
 
           <div class="hero-meta-strip" data-hero-sub>
-            <span class="meta-match">Kelompok 2 Original</span>
+            <span class="meta-match">BEUHH Production Original</span>
             <span>2026</span>
             <span>01:08</span>
             <span class="meta-badge">4K UHD</span>
@@ -123,31 +127,32 @@
           </div>
 
           <p class="hero-synopsis" data-hero-sub>
-            Waking up at 5:44 AM was supposed to turn one Multimedia Systems
-            deadline into a clean, disciplined masterpiece. Instead it became
-            instant noodles, an hour-long five-minute foosball break, a paper
-            shot list, and a late-night DaVinci Resolve sprint that somehow
-            pulled everything together.
+            Woke up at 5:44 AM to become a disciplined filmmaker. Immediately
+            lost to instant noodles, a five-minute foosball break that lasted
+            three hours, and four dumbbell reps. Somehow a messy shot list
+            and a 2 AM DaVinci Resolve spiral turned it into an actual 68 second
+            film.
           </p>
 
           <div class="hero-actions" data-hero-sub>
             <a class="btn-play-solid" href="watch.html" data-magnetic>
-              <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+              <svg class="ico-play" aria-hidden="true">
+                <use href="#ico-play" />
+              </svg>
               <span>Play 01:08</span>
             </a>
 
             <a class="btn-glass-info" href="#scenes">
-              <span>Browse 19 scenes</span>
-              <svg class="ico-chev ico-down" aria-hidden="true"><use href="#ico-chev-down" /></svg>
+              <span>See all 19 shots</span>
+              <svg class="ico-chev ico-down" aria-hidden="true">
+                <use href="#ico-chev-down" />
+              </svg>
             </a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================================================================
-         02. HORIZONTAL CINEMA REEL (ALL 19 SCENES + KINETIC CASCADE REVEAL)
-         ================================================================ -->
     <section id="scenes" class="nf-row-section" aria-labelledby="scenes-title">
       <div class="nf-gutter">
         <div class="nf-row-head">
@@ -159,16 +164,20 @@
           <div class="nf-row-tools">
             <div class="nf-act-tabs" data-act-bar role="group" aria-label="Jump reel to film act">
               <span class="tab-glider" data-act-glider aria-hidden="true"></span>
-              <button type="button" class="nf-tab is-active" data-rail-act="0">Act I Dawn</button>
+              <button type="button" class="nf-tab is-active" data-rail-act="0">Act I 5:44 AM</button>
               <button type="button" class="nf-tab" data-rail-act="8">Act II Detour</button>
-              <button type="button" class="nf-tab" data-rail-act="13">Act III Cut</button>
+              <button type="button" class="nf-tab" data-rail-act="13">Act III Panic</button>
             </div>
             <div class="nf-rail-arrows">
               <button type="button" class="rail-paddle" data-rail-prev aria-label="Previous scenes">
-                <svg class="ico-chev" aria-hidden="true"><use href="#ico-chev-left" /></svg>
+                <svg class="ico-chev" aria-hidden="true">
+                  <use href="#ico-chev-left" />
+                </svg>
               </button>
               <button type="button" class="rail-paddle" data-rail-next aria-label="Next scenes">
-                <svg class="ico-chev" aria-hidden="true"><use href="#ico-chev-right" /></svg>
+                <svg class="ico-chev" aria-hidden="true">
+                  <use href="#ico-chev-right" />
+                </svg>
               </button>
             </div>
           </div>
@@ -184,13 +193,10 @@
         <div class="nf-rail-progress" aria-hidden="true">
           <span class="nf-rail-progress-fill" data-rail-fill></span>
         </div>
-        <span class="nf-rail-hint">Drag, click arrows, or pick an act</span>
+        <span class="nf-rail-hint">Drag sideways, click arrows, or skip straight to the panic</span>
       </div>
     </section>
 
-    <!-- ================================================================
-         03. FRAMING & CAMERA ANGLES (STUDIO GLIDING BAR + OPTICAL IRIS REVEAL)
-         ================================================================ -->
     <section id="angles" class="nf-spotlight-sec" aria-labelledby="angles-title">
       <div class="nf-gutter nf-spotlight-inner">
         <div class="nf-spotlight-head">
@@ -200,8 +206,8 @@
               <button type="button" class="nf-mode-link is-active" role="tab" aria-selected="true"
                 data-atlas-mode="size">Shot Sizes</button>
               <span class="nf-mode-slash" aria-hidden="true">/</span>
-              <button type="button" class="nf-mode-link" role="tab" aria-selected="false"
-                data-atlas-mode="angle">Camera Angles</button>
+              <button type="button" class="nf-mode-link" role="tab" aria-selected="false" data-atlas-mode="angle">Camera
+                Angles</button>
             </div>
           </div>
 
@@ -216,8 +222,8 @@
           <div class="nf-spotlight-media" data-spotlight-media data-cursor-media>
             <img class="nf-spot-img is-active" data-spot-a src="src/media/scenes/s02-brief-screen.webp"
               alt="Selected scene frame spotlight" decoding="async" />
-            <img class="nf-spot-img" data-spot-b src="src/media/scenes/s02-brief-screen.webp"
-              alt="" aria-hidden="true" decoding="async" />
+            <img class="nf-spot-img" data-spot-b src="src/media/scenes/s02-brief-screen.webp" alt="" aria-hidden="true"
+              decoding="async" />
             <div class="nf-spot-scrim" aria-hidden="true"></div>
           </div>
 
@@ -229,12 +235,14 @@
             </div>
             <h3 class="nf-spot-title" data-spot-title>Assignment slide</h3>
             <p class="nf-spot-why" data-spot-why>
-              Silhouetted wide frame makes the projector screen loom over the whole room.
+              Silhouetted low-angle wide shot makes one PowerPoint slide feel like a boss fight.
             </p>
-            <p class="nf-spot-group-note" data-atlas-note>Sets the room before things fall apart.</p>
+            <p class="nf-spot-group-note" data-atlas-note>Shows the whole room right before productivity leaves it.</p>
             <div class="nf-spot-actions">
               <a class="btn-play-solid btn-compact" href="watch.html?t=3" data-spot-watch>
-                <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+                <svg class="ico-play" aria-hidden="true">
+                  <use href="#ico-play" />
+                </svg>
                 <span data-spot-watch-label>Watch from 00:03</span>
               </a>
             </div>
@@ -248,31 +256,31 @@
       </div>
     </section>
 
-    <!-- ================================================================
-         04. ABOUT & VIDEO OBJECTIVE (SHUTTER CURTAIN + MASKED EDITORIAL REVEAL)
-         ================================================================ -->
     <section id="objective" class="objective" aria-labelledby="objective-title">
       <div class="nf-gutter objective-inner">
         <div class="sec-head">
           <h2 id="objective-title" class="nf-sec-title" data-split-heading>Why we made it.</h2>
           <p class="sec-side" data-scroll-fade>
-            The message, the audience, and the brief in three quick hits.
+            The point, the crowd, and the assignment. Kept short.
           </p>
         </div>
         <div class="sec-rule" data-draw-rule></div>
 
         <div class="story-grid">
           <figure class="story-photo" data-curtain-photo data-prism-reveal>
-            <a class="photo-aperture" href="watch.html?t=50" data-cursor-media aria-label="Watch sunlit plant shot at 00:50">
+            <a class="photo-aperture" href="watch.html?t=50" data-cursor-media
+              aria-label="Watch sunlit plant shot at 00:50">
               <img src="src/media/scenes/s15-plant.webp"
                 alt="Golden-hour sunlight passing through a small plant in ROUTINE" loading="lazy" decoding="async" />
               <span class="matte-cue" aria-hidden="true">
-                <svg class="ico-play"><use href="#ico-play" /></svg>
+                <svg class="ico-play">
+                  <use href="#ico-play" />
+                </svg>
                 <span>00:50</span>
               </span>
             </a>
             <figcaption class="photo-caption">
-              <span>00:50 / Sunlight doing 90% of the work</span>
+              <span>00:50 / Sunlight carrying the whole film</span>
               <span>Sony a6700 / f/2.8</span>
             </figcaption>
           </figure>
@@ -283,9 +291,10 @@
               <div class="story-copy">
                 <h3>The message</h3>
                 <p>
-                  Creative work is messy. ROUTINE tracks a real student day:
-                  5:44 AM alarm, instant noodles, foosball detour, paper shot
-                  list, finished cut. Small chaotic habits still ship.
+                  Good work almost never starts looking neat. ROUTINE tracks one
+                  honest student day: a 5:44 AM alarm, instant noodles, an
+                  irresponsible foosball match, a scribbly shot list, and a
+                  finished cut. Messy habits still cross the finish line.
                 </p>
               </div>
             </article>
@@ -295,9 +304,10 @@
               <div class="story-copy">
                 <h3>Who it is for</h3>
                 <p>
-                  BINUS PPTI 23 peers surviving deadlines, student filmmakers,
-                  and Multimedia Systems lecturers checking if our video, audio,
-                  and type actually belong together.
+                  BINUS PPTI 23 classmates running on fumes, student filmmakers
+                  over-lighting their bedrooms, and Multimedia Systems lecturers
+                  checking if our footage, audio, and type belong in the same
+                  room.
                 </p>
               </div>
             </article>
@@ -308,8 +318,9 @@
                 <h3>The brief</h3>
                 <p>
                   Built for Semester 4 Multimedia Systems to prove live-action
-                  framing, layered stereo sound, and intentional typography
-                  working as one tight 68-second film.
+                  framing, layered stereo audio, and deliberate typography can
+                  work together in 68 seconds without turning into a boring
+                  slideshow.
                 </p>
               </div>
             </article>
@@ -318,15 +329,12 @@
       </div>
     </section>
 
-    <!-- ================================================================
-         05. FOUR MULTIMEDIA PILLARS (35MM PROJECTOR GATE + ACCORDION)
-         ================================================================ -->
     <section id="elements" class="elements" aria-labelledby="elements-title">
       <div class="nf-gutter elements-inner">
         <div class="sec-head">
           <h2 id="elements-title" class="nf-sec-title" data-split-heading>Four pillars.</h2>
           <p class="sec-side" data-scroll-fade>
-            How and why each layer actually earns its spot in the cut.
+            How each layer works, and why we did not cut it.
           </p>
         </div>
         <div class="sec-rule" data-draw-rule></div>
@@ -347,10 +355,12 @@
             </div>
 
             <div class="stage-bar">
-              <span class="stage-meta" data-still-meta data-scramble>01 / 04  00:06  DAWN WATCH MACRO</span>
+              <span class="stage-meta" data-still-meta data-scramble>01 / 04 00:06 5:44 AM WATCH MACRO</span>
               <span class="stage-hint">
                 <span>Next still</span>
-                <svg class="ico-chev ico-right" aria-hidden="true"><use href="#ico-chev-right" /></svg>
+                <svg class="ico-chev ico-right" aria-hidden="true">
+                  <use href="#ico-chev-right" />
+                </svg>
               </span>
             </div>
           </div>
@@ -365,27 +375,34 @@
               </button>
               <div class="pillar-panel" id="pillar-body-0" role="tabpanel">
                 <p>
-                  <strong>How:</strong> Tight f/2.8 macros (watch, blue flame,
-                  pen nib) balanced with backlit wide shots and a birds-eye
-                  closing frame.
+                  <strong>How:</strong> Tight f/2.8 macros (watch, blue stove
+                  flame, ballpoint pen) paired with backlit wide rooms and a
+                  straight-down finale shot.
                 </p>
                 <p>
-                  <strong>Why:</strong> Lighting tracks the day without speech:
-                  blue dawn fatigue, warm desk focus, bright afternoon finish.
+                  <strong>Why:</strong> Lighting tells the clock without saying
+                  a word: cold blue 5:44 AM regret, warm desk panic, bright
+                  afternoon relief.
                 </p>
                 <div class="pillar-jumps">
                   <a class="cue-btn" href="watch.html?t=6&amp;scene=5%3A44%20AM%20watch">
-                    <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+                    <svg class="ico-play" aria-hidden="true">
+                      <use href="#ico-play" />
+                    </svg>
                     <span class="cue-tc">00:06</span>
                     <span class="cue-name">Watch</span>
                   </a>
                   <a class="cue-btn" href="watch.html?t=18&amp;scene=Boiling%20noodles">
-                    <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+                    <svg class="ico-play" aria-hidden="true">
+                      <use href="#ico-play" />
+                    </svg>
                     <span class="cue-tc">00:18</span>
                     <span class="cue-name">Noodles</span>
                   </a>
                   <a class="cue-btn" href="watch.html?t=31&amp;scene=Red%20striker">
-                    <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+                    <svg class="ico-play" aria-hidden="true">
+                      <use href="#ico-play" />
+                    </svg>
                     <span class="cue-tc">00:31</span>
                     <span class="cue-name">Foosball</span>
                   </a>
@@ -402,27 +419,35 @@
               </button>
               <div class="pillar-panel" id="pillar-body-1" role="tabpanel" hidden>
                 <p>
-                  <strong>How:</strong> Centered deadpan voiceover, BGM ducked
-                  under speech, and panned foley (watch click, stove spark,
-                  foosball clacks, laptop snap) in 48 kHz / 320 kbps Stereo.
+                  <strong>How:</strong> Deadpan voiceover right down the center,
+                  BGM ducked under speech, and panned foley (watch click, gas
+                  spark, foosball clacks, laptop snap) in 48 kHz / 320 kbps
+                  Stereo.
                 </p>
                 <p>
-                  <strong>Why:</strong> Stereo space and clean dynamics (8.9 LU,
-                  -4.4 dB peak) land every dry joke cleanly.
+                  <strong>Why:</strong> Clean stereo space and dynamics (8.9 LU,
+                  -4.4 dB peak) let every dry line land without fighting the
+                  track.
                 </p>
                 <div class="pillar-jumps">
                   <a class="cue-btn" href="watch.html?t=17&amp;scene=Gas%20burner%20spark">
-                    <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+                    <svg class="ico-play" aria-hidden="true">
+                      <use href="#ico-play" />
+                    </svg>
                     <span class="cue-tc">00:17</span>
                     <span class="cue-name">Stove flame</span>
                   </a>
                   <a class="cue-btn" href="watch.html?t=36&amp;scene=Desk%20reset">
-                    <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+                    <svg class="ico-play" aria-hidden="true">
+                      <use href="#ico-play" />
+                    </svg>
                     <span class="cue-tc">00:36</span>
                     <span class="cue-name">Beat drop</span>
                   </a>
                   <a class="cue-btn" href="watch.html?t=56&amp;scene=Laptop%20snap">
-                    <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+                    <svg class="ico-play" aria-hidden="true">
+                      <use href="#ico-play" />
+                    </svg>
                     <span class="cue-tc">00:56</span>
                     <span class="cue-name">Laptop snap</span>
                   </a>
@@ -440,26 +465,34 @@
               <div class="pillar-panel" id="pillar-body-2" role="tabpanel" hidden>
                 <p>
                   <strong>How:</strong> Warm yellow subtitles on every spoken
-                  line, real-world props (brief slide, paper "Shot List"),
-                  depth-masked red <em>ROUTINE</em> title, and lower credit.
+                  line, real physical props (brief slide and paper "Shot List"),
+                  a depth-masked red <em>ROUTINE</em> title, and a clean lower
+                  credit.
                 </p>
                 <p>
-                  <strong>Why:</strong> Subtitles keep it watchable muted, and
-                  saving huge kinetic type for 01:05 makes the ending hit.
+                  <strong>Why:</strong> Subtitles keep the jokes readable on
+                  mute, and saving the giant kinetic title for 01:05 makes the
+                  ending earn its screen space.
                 </p>
                 <div class="pillar-jumps">
                   <a class="cue-btn" href="watch.html?t=3&amp;scene=Assignment%20slide">
-                    <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+                    <svg class="ico-play" aria-hidden="true">
+                      <use href="#ico-play" />
+                    </svg>
                     <span class="cue-tc">00:03</span>
                     <span class="cue-name">Brief slide</span>
                   </a>
                   <a class="cue-btn" href="watch.html?t=44&amp;scene=Shot%20list%20focus">
-                    <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+                    <svg class="ico-play" aria-hidden="true">
+                      <use href="#ico-play" />
+                    </svg>
                     <span class="cue-tc">00:44</span>
                     <span class="cue-name">Shot List</span>
                   </a>
                   <a class="cue-btn" href="watch.html?t=65&amp;scene=High-five%20finale">
-                    <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+                    <svg class="ico-play" aria-hidden="true">
+                      <use href="#ico-play" />
+                    </svg>
                     <span class="cue-tc">01:05</span>
                     <span class="cue-name">Title lock</span>
                   </a>
@@ -476,22 +509,27 @@
               </button>
               <div class="pillar-panel" id="pillar-body-3" role="tabpanel" hidden>
                 <p>
-                  <strong>How:</strong> 25 fps match-action cuts in Premiere
-                  Pro, node-based color grading and scopes balancing in DaVinci
-                  Resolve, exported as 4K H.264.
+                  <strong>How:</strong> Tight 25 fps match-action cuts in
+                  Premiere Pro, node-based color grading and RGB scopes in
+                  DaVinci Resolve, exported as 4K H.264.
                 </p>
                 <p>
-                  <strong>Why:</strong> Tight cut rhythm holds 68 seconds fast
-                  and makes four campus rooms look like one continuous day.
+                  <strong>Why:</strong> Fast cut rhythm keeps 68 seconds moving
+                  and tricks your brain into thinking four random campus rooms
+                  happened in one day.
                 </p>
                 <div class="pillar-jumps">
                   <a class="cue-btn" href="watch.html?t=56&amp;scene=Laptop%20snap">
-                    <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+                    <svg class="ico-play" aria-hidden="true">
+                      <use href="#ico-play" />
+                    </svg>
                     <span class="cue-tc">00:56</span>
                     <span class="cue-name">Edit cut</span>
                   </a>
                   <a class="cue-btn" href="watch.html?t=61&amp;scene=DaVinci%20scopes">
-                    <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+                    <svg class="ico-play" aria-hidden="true">
+                      <use href="#ico-play" />
+                    </svg>
                     <span class="cue-tc">01:01</span>
                     <span class="cue-name">Resolve scopes</span>
                   </a>
@@ -503,19 +541,18 @@
       </div>
     </section>
 
-    <!-- ================================================================
-         06. TECHNICAL FILE RECEIPT (TIGHT KODAK PAPER SHEET, ZERO VOID GAP)
-         ================================================================ -->
     <section id="specs" class="specs theme-paper" data-theme="paper" aria-labelledby="specs-title">
       <div class="nf-gutter specs-inner">
         <div class="specs-head">
           <div class="specs-title-group">
             <h2 id="specs-title" class="nf-sec-title" data-split-heading>File receipt.</h2>
-            <p class="specs-sub" data-scroll-fade>Probed straight off the 4K master MP4. Zero guesswork.</p>
+            <p class="specs-sub" data-scroll-fade>Read straight off the 4K master MP4. Zero made-up numbers.</p>
           </div>
 
           <button type="button" class="paper-copy-btn" data-copy-specs data-magnetic>
-            <svg class="ico-copy" aria-hidden="true"><use href="#ico-copy" /></svg>
+            <svg class="ico-copy" aria-hidden="true">
+              <use href="#ico-copy" />
+            </svg>
             <span data-copy-label>Copy specs</span>
           </button>
         </div>
@@ -565,42 +602,41 @@
 
           <div class="receipt-row" data-receipt-row>
             <dt>Master File Size</dt>
-            <dd class="receipt-val">465.9 MB</dd>
-            <dd class="receipt-meta">488,521,016 bytes</dd>
+            <dd class="receipt-val">465.7 MB</dd>
+            <dd class="receipt-meta">488,317,680 bytes</dd>
           </div>
 
           <div class="receipt-row" data-receipt-row>
             <dt>Capture &amp; Editing</dt>
             <dd class="receipt-val">Sony a6700 &amp; Tamron 17-70mm f/2.8</dd>
-            <dd class="receipt-meta">Premiere Pro, DaVinci Resolve</dd>
+            <dd class="receipt-meta">Premiere Pro (edit), DaVinci Resolve (grade)</dd>
           </div>
         </dl>
 
         <div class="receipt-stamp">
           <span data-scramble>FINAL_MULMEDPROJECT.MP4</span>
           <div class="receipt-stamp-right">
-            <span>KELOMPOK 2</span>
-            <span>PPTI 23</span>
-            <span>SEMESTER 4 MULTIMEDIA SYSTEMS</span>
+            <span>MULTIMEDIA SYSTEMS</span>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Minimal Closing Frame -->
   <footer class="site-footer">
     <div class="nf-gutter">
       <div class="footer-top">
         <div class="footer-mark-wrap">
           <div class="footer-word" data-footer-scrub>ROUTINE</div>
           <p class="footer-signoff">
-            Kelompok 2, PPTI 23. Four people, one a6700, zero sleep.
+            Kelompok 2, PPTI 23. Four people, one Sony a6700, zero sleep.
           </p>
         </div>
 
         <a class="btn-play-solid" href="watch.html" data-magnetic>
-          <svg class="ico-play" aria-hidden="true"><use href="#ico-play" /></svg>
+          <svg class="ico-play" aria-hidden="true">
+            <use href="#ico-play" />
+          </svg>
           <span>Watch again</span>
         </a>
       </div>
@@ -612,7 +648,6 @@
     </div>
   </footer>
 
-  <!-- Local UMD GSAP + Plugins (Works over both http:// and direct file://) -->
   <script src="vendor/gsap.min.js" defer></script>
   <script src="vendor/ScrollTrigger.min.js" defer></script>
   <script src="vendor/CustomEase.min.js" defer></script>

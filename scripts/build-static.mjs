@@ -4,7 +4,6 @@ import { dirname, resolve } from "node:path";
 const outputDir = resolve("public");
 const vendorDir = resolve("vendor");
 
-// Copy local GSAP + Plugins UMD bundles (works over both http:// and file://)
 mkdirSync(vendorDir, { recursive: true });
 const gsapFiles = [
   "gsap.min.js",
