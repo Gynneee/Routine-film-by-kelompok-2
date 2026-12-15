@@ -10,20 +10,111 @@
 
   const hasGSAP = typeof window.gsap !== "undefined";
   const hasST = typeof window.ScrollTrigger !== "undefined";
-  if (hasGSAP && hasST) {
-    window.gsap.registerPlugin(window.ScrollTrigger);
+  const hasCustomEase = typeof window.CustomEase !== "undefined";
+  const hasSplitText = typeof window.SplitText !== "undefined";
+  const hasScramble = typeof window.ScrambleTextPlugin !== "undefined";
+
+  if (hasGSAP) {
+    const plugins = [];
+    if (hasST) plugins.push(window.ScrollTrigger);
+    if (hasCustomEase) plugins.push(window.CustomEase);
+    if (hasSplitText) plugins.push(window.SplitText);
+    if (hasScramble) plugins.push(window.ScrambleTextPlugin);
+    if (plugins.length) window.gsap.registerPlugin(...plugins);
   }
 
-  function formatTC(sec) {
-    const s = Math.max(0, Number.isFinite(sec) ? sec : 0);
-    const mm = Math.floor(s / 60);
-    const ss = Math.floor(s % 60);
-    const ff = Math.floor((s - Math.floor(s)) * 25);
-    return `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}:${String(ff).padStart(2, "0")}`;
+  // OFF+BRAND (landonorris.com) & Abeto (igloo.inc) inspired physical easing curves
+  const EASE_SNAP =
+    hasGSAP && hasCustomEase
+      ? window.CustomEase.create("landoSnap", "M0,0 C0.16,1 0.3,1 1,1")
+      : "expo.out";
+  const EASE_GLIDE =
+    hasGSAP && hasCustomEase
+      ? window.CustomEase.create("iglooGlide", "M0,0 C0.22,1 0.36,1 1,1")
+      : "power4.out";
+  const EASE_SHUTTER =
+    hasGSAP && hasCustomEase
+      ? window.CustomEase.create("shutterCut", "M0,0 C0.76,0 0.24,1 1,1")
+      : "power3.inOut";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  function makeSymbolIcon(symbolId, cls = "ico-play") {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", cls);
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS(SVG_NS, "use");
+    use.setAttribute("href", `#${symbolId}`);
+    svg.append(use);
+    return svg;
+  }
+
+  function decodeTelemetry(el, targetText, duration = 0.38) {
+    if (!el) return;
+    const text = targetText !== undefined ? String(targetText) : el.textContent || "";
+    if (!hasGSAP || !hasScramble || REDUCED_MOTION) {
+      el.textContent = text;
+      return;
+    }
+    window.gsap.to(el, {
+      duration,
+      scrambleText: {
+        text,
+        chars: "0123456789ABCDEF/:_-",
+        speed: 0.85,
+        revealDelay: 0.04,
+      },
+      ease: "none",
+      overwrite: "auto",
+    });
   }
 
   /* ------------------------------------------------------------------
-     1. Liquid Stretch Ball Cursor -> Cozy Click Icon over Media
+     Shared Gliding Indicator Helper
+     ------------------------------------------------------------------ */
+  function positionGlider(gliderEl, containerEl, activeEl, immediate = false) {
+    if (!gliderEl || !containerEl || !activeEl) return;
+    const cRect = containerEl.getBoundingClientRect();
+    const aRect = activeEl.getBoundingClientRect();
+    const x = aRect.left - cRect.left;
+    const y = aRect.top - cRect.top;
+    const w = aRect.width;
+    const h = aRect.height;
+
+    if (gliderEl.classList.contains("cat-glider")) {
+      if (immediate || REDUCED_MOTION || !hasGSAP) {
+        gliderEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        gliderEl.style.width = `${w}px`;
+        gliderEl.style.height = `${h}px`;
+      } else {
+        window.gsap.to(gliderEl, {
+          x,
+          y,
+          width: w,
+          height: h,
+          duration: 0.34,
+          ease: "expo.out",
+          overwrite: "auto",
+        });
+      }
+      return;
+    }
+
+    if (immediate || REDUCED_MOTION || !hasGSAP) {
+      gliderEl.style.transform = `translate3d(${x}px, 0, 0)`;
+      gliderEl.style.width = `${w}px`;
+    } else {
+      window.gsap.to(gliderEl, {
+        x,
+        width: w,
+        duration: 0.32,
+        ease: "expo.out",
+        overwrite: "auto",
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     1. Liquid Stretch Ball Cursor (Centered 360 Spinning Play Icon)
      ------------------------------------------------------------------ */
   const customCursor = document.querySelector(".custom-cursor");
 
@@ -102,7 +193,7 @@
 
     document.addEventListener("pointerover", (event) => {
       const el = event.target instanceof Element ? event.target : null;
-      const isField = Boolean(el?.closest("input, textarea"));
+      const isField = Boolean(el?.closest("input, textarea, iframe"));
       customCursor.classList.toggle("is-over-input", isField);
       const target = el?.closest("[data-cursor-media], a, button") || null;
       updateCursorTarget(target);
@@ -110,7 +201,7 @@
 
     document.addEventListener("pointerout", (event) => {
       const rel = event.relatedTarget instanceof Element ? event.relatedTarget : null;
-      const isField = Boolean(rel?.closest("input, textarea"));
+      const isField = Boolean(rel?.closest("input, textarea, iframe"));
       customCursor.classList.toggle("is-over-input", isField);
       const nextTarget = rel?.closest("[data-cursor-media], a, button") || null;
       updateCursorTarget(nextTarget);
@@ -128,60 +219,223 @@
 
     if (hasGSAP) {
       document.querySelectorAll("[data-magnetic]").forEach((btn) => {
+        const xTo = window.gsap.quickTo(btn, "x", { duration: 0.25, ease: "power2.out" });
+        const yTo = window.gsap.quickTo(btn, "y", { duration: 0.25, ease: "power2.out" });
         btn.addEventListener("pointermove", (e) => {
           const r = btn.getBoundingClientRect();
-          const dx = ((e.clientX - r.left) / r.width - 0.5) * 9;
-          const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
-          window.gsap.to(btn, { x: dx, y: dy, duration: 0.25, ease: "power2.out", overwrite: "auto" });
+          xTo(((e.clientX - r.left) / r.width - 0.5) * 9);
+          yTo(((e.clientY - r.top) / r.height - 0.5) * 6);
         });
         btn.addEventListener("pointerleave", () => {
-          window.gsap.to(btn, { x: 0, y: 0, duration: 0.45, ease: "power3.out", overwrite: "auto" });
+          xTo(0);
+          yTo(0);
         });
       });
     }
   }
 
   /* ------------------------------------------------------------------
-     2. Physical 3D Viewfinder Tilt Hover (Zero Blur)
+     2. Cozy Screening Room + Netflix Timeline Scrubber (watch.html)
      ------------------------------------------------------------------ */
-  function bindTiltCards(root = document) {
-    if (!FINE_POINTER || REDUCED_MOTION || !hasGSAP) return;
-    root.querySelectorAll("[data-tilt-card]").forEach((card) => {
-      if (card.dataset.tiltBound === "1") return;
-      card.dataset.tiltBound = "1";
+  const ytIframe = document.getElementById("yt-player");
+  if (ytIframe) {
+    const YT_BASE = "https://www.youtube.com/embed/OTWtXHBT84o?si=Q0X2FY3EicLduNP7";
+    const FILM_DURATION = 68.04;
+    const WATCH_CHAPTERS = [
+      { sec: 0, tc: "00:00", name: "Brief", img: "src/media/scenes/s01-brief-faces.webp" },
+      { sec: 6, tc: "00:06", name: "5:44 AM", img: "src/media/scenes/s03-watch.webp" },
+      { sec: 18, tc: "00:18", name: "Noodles", img: "src/media/scenes/s07-noodles.webp" },
+      { sec: 28, tc: "00:28", name: "Foosball", img: "src/media/scenes/s10-foosball-wide.webp" },
+      { sec: 44, tc: "00:44", name: "Shot List", img: "src/media/scenes/s14-shotlist-focus.webp" },
+      { sec: 56, tc: "00:56", name: "Edit Cut", img: "src/media/scenes/s17-laptop-close.webp" },
+      { sec: 61, tc: "01:01", name: "Grade", img: "src/media/scenes/s18-resolve.webp" },
+      { sec: 65, tc: "01:05", name: "Finale", img: "src/media/scenes/s19-finale.webp" },
+    ];
 
-      card.addEventListener("pointermove", (e) => {
-        const r = card.getBoundingClientRect();
-        const nx = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
-        const ny = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
-        window.gsap.to(card, {
-          transformPerspective: 900,
-          rotateY: nx * 7,
-          rotateX: -ny * 6,
-          y: -4,
-          duration: 0.28,
-          ease: "power2.out",
-          overwrite: "auto",
-        });
-      });
+    const scrubWrap = document.querySelector("[data-nf-scrub]");
+    const scrubTrack = document.querySelector("[data-scrub-track]");
+    const scrubFill = document.querySelector("[data-scrub-fill]");
+    const scrubThumb = document.querySelector("[data-scrub-thumb]");
+    const scrubMarkersEl = document.querySelector("[data-scrub-markers]");
+    const scrubLabelsEl = document.querySelector("[data-scrub-labels]");
+    const previewCard = document.querySelector("[data-scrub-preview]");
+    const previewImg = document.querySelector("[data-scrub-img]");
+    const previewTc = document.querySelector("[data-scrub-tc]");
+    const previewName = document.querySelector("[data-scrub-name]");
+    const dimBtn = document.querySelector("[data-watch-dim]");
+    const dimLabel = document.querySelector("[data-dim-label]");
 
-      card.addEventListener("pointerleave", () => {
-        window.gsap.to(card, {
-          rotateY: 0,
-          rotateX: 0,
-          y: 0,
-          duration: 0.55,
-          ease: "expo.out",
-          overwrite: "auto",
-          clearProps: "transform",
-        });
+    const tickBtns = [];
+    const labelBtns = [];
+
+    const WATCH_PREVIEW_FRAMES = [
+      { sec: 0, name: "Classroom brief", img: "src/media/scenes/s01-brief-faces.webp" },
+      { sec: 3, name: "Assignment slide", img: "src/media/scenes/s02-brief-screen.webp" },
+      { sec: 6, name: "5:44 AM watch", img: "src/media/scenes/s03-watch.webp" },
+      { sec: 12, name: "Red deadline", img: "src/media/scenes/s04-calendar.webp" },
+      { sec: 14, name: "Into the abyss", img: "src/media/scenes/s05-abyss.webp" },
+      { sec: 17, name: "Gas burner spark", img: "src/media/scenes/s06-stove-flame.webp" },
+      { sec: 18, name: "Boiling noodles", img: "src/media/scenes/s07-noodles.webp" },
+      { sec: 21, name: "Four reps", img: "src/media/scenes/s08-dumbbell.webp" },
+      { sec: 25, name: "Group brainstorm", img: "src/media/scenes/s09-brainstorm.webp" },
+      { sec: 28, name: "Foosball break", img: "src/media/scenes/s10-foosball-wide.webp" },
+      { sec: 31, name: "Red striker", img: "src/media/scenes/s11-foosball-macro.webp" },
+      { sec: 36, name: "Desk reset", img: "src/media/scenes/s12-desk-pen.webp" },
+      { sec: 41, name: "Pen nib macro", img: "src/media/scenes/s13-pen-nib.webp" },
+      { sec: 44, name: "Shot list focus", img: "src/media/scenes/s14-shotlist-focus.webp" },
+      { sec: 50, name: "Sunlit plant", img: "src/media/scenes/s15-plant.webp" },
+      { sec: 52, name: "Monitor POV", img: "src/media/scenes/s16-phone-rig.webp" },
+      { sec: 56, name: "Laptop snap", img: "src/media/scenes/s17-laptop-close.webp" },
+      { sec: 61, name: "DaVinci scopes", img: "src/media/scenes/s18-resolve.webp" },
+      { sec: 65, name: "High-five finale", img: "src/media/scenes/s19-finale.webp" },
+    ];
+
+    function formatTimecode(totalSec) {
+      const s = Math.max(0, Math.min(Math.floor(FILM_DURATION), Math.round(totalSec)));
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function showPreviewAt(sec, overrideName, overrideImg) {
+      if (!previewCard || !scrubWrap) return;
+      const clampedSec = Math.max(0, Math.min(FILM_DURATION, Number(sec) || 0));
+      const pct = clampedSec / FILM_DURATION;
+      const wrapW = scrubWrap.clientWidth || 800;
+      const cardW = 176;
+      const rawLeft = pct * wrapW - cardW / 2;
+      const clampedX = Math.max(0, Math.min(wrapW - cardW, rawLeft));
+
+      let match = WATCH_PREVIEW_FRAMES[0];
+      for (let i = 0; i < WATCH_PREVIEW_FRAMES.length; i += 1) {
+        if (clampedSec >= WATCH_PREVIEW_FRAMES[i].sec) match = WATCH_PREVIEW_FRAMES[i];
+      }
+
+      if (previewImg) previewImg.src = overrideImg || match.img;
+      if (previewTc) previewTc.textContent = formatTimecode(clampedSec);
+      if (previewName) previewName.textContent = overrideName || match.name;
+      previewCard.style.transform = `translate3d(${clampedX.toFixed(1)}px, 0, 0) scale(1)`;
+      previewCard.classList.add("is-open");
+    }
+
+    function showPreview(ch) {
+      showPreviewAt(ch.sec, ch.name, ch.img);
+    }
+
+    function hidePreview() {
+      if (!previewCard) return;
+      previewCard.classList.remove("is-open");
+    }
+
+    function syncTimelineUI(sec) {
+      const clamped = Math.max(0, Math.min(FILM_DURATION, Number(sec) || 0));
+      const ratio = clamped / FILM_DURATION;
+      if (scrubFill) scrubFill.style.transform = `scaleX(${Math.max(0.015, ratio).toFixed(4)})`;
+      if (scrubThumb) scrubThumb.style.left = `${(ratio * 100).toFixed(2)}%`;
+
+      let activeIdx = 0;
+      WATCH_CHAPTERS.forEach((ch, i) => {
+        if (clamped >= ch.sec) activeIdx = i;
       });
+      tickBtns.forEach((b, i) => b.classList.toggle("is-active", i === activeIdx));
+      labelBtns.forEach((b, i) => b.classList.toggle("is-active", i === activeIdx));
+    }
+
+    function loadYouTubeAt(startSec) {
+      const sec = Math.max(0, Math.floor(Number(startSec) || 0));
+      const params = new URLSearchParams();
+      if (sec > 0) params.set("start", String(sec));
+      params.set("autoplay", "1");
+      params.set("rel", "0");
+      ytIframe.src = `${YT_BASE}&${params.toString()}`;
+      syncTimelineUI(sec);
+      try {
+        const nextUrl = sec > 0 ? `watch.html?t=${sec}` : "watch.html";
+        window.history.replaceState(null, "", nextUrl);
+      } catch {}
+    }
+
+    WATCH_CHAPTERS.forEach((ch) => {
+      const pct = (ch.sec / FILM_DURATION) * 100;
+
+      if (scrubMarkersEl) {
+        const tick = document.createElement("button");
+        tick.type = "button";
+        tick.className = "nf-scrub-tick";
+        tick.style.left = `${pct.toFixed(2)}%`;
+        tick.setAttribute("aria-label", `Jump to ${ch.tc} ${ch.name}`);
+        tick.addEventListener("pointerenter", () => showPreview(ch));
+        tick.addEventListener("focus", () => showPreview(ch));
+        tick.addEventListener("click", (e) => {
+          e.stopPropagation();
+          loadYouTubeAt(ch.sec);
+        });
+        scrubMarkersEl.append(tick);
+        tickBtns.push(tick);
+      }
+
+      if (scrubLabelsEl) {
+        const lbl = document.createElement("button");
+        lbl.type = "button";
+        lbl.className = "nf-scrub-label";
+        const tcSpan = document.createElement("span");
+        tcSpan.className = "wt-tc";
+        tcSpan.textContent = ch.tc;
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "wt-name";
+        nameSpan.textContent = ch.name;
+        lbl.append(tcSpan, nameSpan);
+        lbl.addEventListener("pointerenter", () => showPreview(ch));
+        lbl.addEventListener("focus", () => showPreview(ch));
+        lbl.addEventListener("click", () => loadYouTubeAt(ch.sec));
+        scrubLabelsEl.append(lbl);
+        labelBtns.push(lbl);
+      }
     });
+
+    scrubWrap?.addEventListener("pointerleave", hidePreview);
+    scrubWrap?.addEventListener("focusout", (e) => {
+      if (!scrubWrap.contains(e.relatedTarget)) hidePreview();
+    });
+
+    scrubTrack?.addEventListener("pointermove", (e) => {
+      const r = scrubTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+      showPreviewAt(ratio * FILM_DURATION);
+    });
+
+    scrubTrack?.addEventListener("click", (e) => {
+      const r = scrubTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+      loadYouTubeAt(Math.round(ratio * FILM_DURATION));
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialSec = Number(urlParams.get("t") || 0);
+    if (initialSec > 0) {
+      loadYouTubeAt(initialSec);
+    } else {
+      syncTimelineUI(0);
+    }
+
+    dimBtn?.addEventListener("click", () => {
+      const dimmed = document.body.classList.toggle("watch-dimmed");
+      dimBtn.setAttribute("aria-pressed", String(dimmed));
+      if (dimLabel) dimLabel.textContent = dimmed ? "Lights on" : "Lights off";
+    });
+
+    if (hasGSAP && !REDUCED_MOTION) {
+      window.gsap.fromTo(
+        ".watch-frame",
+        { scale: 0.96, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.68, ease: "expo.out", clearProps: "transform" },
+      );
+    }
+    return;
   }
-  bindTiltCards();
 
   /* ------------------------------------------------------------------
-     3. Portfolio-Style 60-Segment Tick Progress Bar Along Top Edge
+     3. Portfolio 60-Segment Top Progress Bar
      ------------------------------------------------------------------ */
   const pageProgress = document.querySelector("[data-page-progress]");
   const pageProgressTrack = document.querySelector("[data-page-progress-track]");
@@ -231,630 +485,836 @@
   syncPageProgress();
 
   /* ------------------------------------------------------------------
-     3. Calm, Steady Hero Reveal + Full-Page GSAP Scroll Choreography
+     4. Resilient Silent Hero Video Autoplay Guard
      ------------------------------------------------------------------ */
   const heroAmbient = document.getElementById("hero-ambient");
-  const heroTitleInner = document.querySelector("[data-hero-title] .mask-inner");
-  const heroSubs = document.querySelectorAll("[data-hero-sub]");
-  const heroContent = document.querySelector("[data-hero-content]");
-
-  if (hasGSAP && !REDUCED_MOTION) {
-    const introTl = window.gsap.timeline();
-    introTl
-      .fromTo(
-        heroAmbient,
-        { scale: 1.05 },
-        { scale: 1.0, duration: 1.15, ease: "expo.out" },
-        0,
-      )
-      .fromTo(
-        heroTitleInner,
-        { yPercent: 105 },
-        { yPercent: 0, duration: 0.85, ease: "expo.out", clearProps: "transform" },
-        0.05,
-      )
-      .fromTo(
-        heroSubs,
-        { y: 16, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.68, stagger: 0.08, ease: "power3.out", clearProps: "transform" },
-        0.2,
-      );
-  }
-
-  if (hasGSAP && hasST && !REDUCED_MOTION) {
-    const mm = window.gsap.matchMedia();
-
-    mm.add("(min-width: 1px)", () => {
-      // Gentle hero scroll parallax (zero dizzy jump)
-      if (heroAmbient) {
-        window.gsap.to(heroAmbient, {
-          yPercent: 12,
-          scale: 1.05,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".hero",
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
+  if (heroAmbient) {
+    heroAmbient.muted = true;
+    heroAmbient.defaultMuted = true;
+    const tryPlayHero = () => {
+      if (heroAmbient.paused) {
+        heroAmbient.play().catch(() => {});
       }
-      if (heroContent) {
-        window.gsap.to(heroContent, {
-          y: -32,
-          opacity: 0.2,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".hero",
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
-
-      // Screening Room subtle gate reveal
-      const apertureStage = document.querySelector("[data-aperture-stage]");
-      if (apertureStage) {
-        window.gsap.fromTo(
-          apertureStage,
-          { scale: 0.96, opacity: 0.75 },
-          {
-            scale: 1,
-            opacity: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: apertureStage,
-              start: "top 94%",
-              end: "top 64%",
-              scrub: 0.4,
-            },
-          },
-        );
-      }
-
-      // Masked editorial section headings + crisp rule draws
-      document.querySelectorAll("[data-mask-reveal] .mask-inner").forEach((el) => {
-        window.gsap.fromTo(
-          el,
-          { yPercent: 105 },
-          {
-            yPercent: 0,
-            duration: 0.72,
-            ease: "expo.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: el.closest(".sec-head") || el,
-              start: "top 92%",
-              once: true,
-            },
-          },
-        );
-      });
-
-      document.querySelectorAll("[data-draw-rule]").forEach((rule) => {
-        window.gsap.fromTo(
-          rule,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            duration: 0.75,
-            ease: "expo.out",
-            scrollTrigger: {
-              trigger: rule,
-              start: "top 94%",
-              once: true,
-            },
-          },
-        );
-      });
-
-      document.querySelectorAll("[data-scroll-fade]").forEach((el) => {
-        window.gsap.fromTo(
-          el,
-          { y: 12, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.55,
-            ease: "power2.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 94%",
-              once: true,
-            },
-          },
-        );
-      });
-
-      // Calm, steady reveal for all 19 scene cards (zero skew, zero wobble)
-      window.ScrollTrigger.batch("[data-calm-card]", {
-        start: "top 95%",
-        once: true,
-        onEnter: (batch) => {
-          window.gsap.fromTo(
-            batch,
-            { y: 14, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.45,
-              stagger: 0.03,
-              ease: "power2.out",
-              overwrite: "auto",
-              clearProps: "transform",
-            },
-          );
-        },
-      });
-
-      // Golden-hour story photo smooth curtain reveal + mild parallax
-      const storyImg = document.querySelector("[data-curtain-photo] img");
-      if (storyImg) {
-        window.gsap.fromTo(
-          storyImg,
-          { clipPath: "inset(100% 0% 0% 0%)", scale: 1.06 },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            scale: 1,
-            duration: 0.85,
-            ease: "expo.out",
-            clearProps: "clipPath",
-            scrollTrigger: {
-              trigger: "[data-curtain-photo]",
-              start: "top 88%",
-              once: true,
-            },
-          },
-        );
-        window.gsap.fromTo(
-          storyImg,
-          { yPercent: -5 },
-          {
-            yPercent: 5,
-            ease: "none",
-            scrollTrigger: {
-              trigger: "[data-curtain-photo]",
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true,
-            },
-          },
-        );
-      }
-
-      // Objective & pillar slide rows
-      window.ScrollTrigger.batch("[data-slide-row]", {
-        start: "top 94%",
-        once: true,
-        onEnter: (batch) => {
-          window.gsap.fromTo(
-            batch,
-            { y: 16, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.55,
-              stagger: 0.06,
-              ease: "power2.out",
-              clearProps: "transform",
-            },
-          );
-        },
-      });
-
-      // Specs receipt smooth print-in
-      window.ScrollTrigger.batch("[data-receipt-row]", {
-        start: "top 95%",
-        once: true,
-        onEnter: (batch) => {
-          window.gsap.fromTo(
-            batch,
-            { x: -14, opacity: 0 },
-            {
-              x: 0,
-              opacity: 1,
-              duration: 0.48,
-              stagger: 0.035,
-              ease: "power2.out",
-              clearProps: "transform",
-            },
-          );
-        },
-      });
-
-      // Closing ROUTINE wordmark gentle scrub
-      const footerWord = document.querySelector("[data-footer-scrub]");
-      if (footerWord) {
-        window.gsap.fromTo(
-          footerWord,
-          { yPercent: 36 },
-          {
-            yPercent: 0,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".site-footer",
-              start: "top bottom",
-              end: "bottom bottom",
-              scrub: 0.5,
-            },
-          },
-        );
-      }
+    };
+    heroAmbient.addEventListener("canplay", tryPlayHero, { once: true });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) tryPlayHero();
     });
+    tryPlayHero();
   }
 
   /* ------------------------------------------------------------------
-     4. Shot Sizes & Camera Angles Explorer (With Cozy Inline SVG Arrows)
+     5. Silky 60fps Netflix-Inspired Intro -> Exact 0.00px FLIP Morph
+     ------------------------------------------------------------------ */
+  const cinemaIntro = document.querySelector("[data-cinema-intro]");
+  const heroWordEl = document.querySelector("[data-hero-word]");
+  const heroSubs = document.querySelectorAll("[data-hero-sub]");
+
+  function runCinemaIntro() {
+    if (!cinemaIntro || !heroWordEl) return;
+    const skipIntro =
+      REDUCED_MOTION ||
+      !hasGSAP ||
+      Boolean(window.location.hash) ||
+      window.scrollY > 40;
+
+    if (skipIntro) {
+      cinemaIntro.classList.add("is-done");
+      return;
+    }
+
+    const introBg = cinemaIntro.querySelector("[data-intro-bg]");
+    const introBars = Array.from(cinemaIntro.querySelectorAll(".intro-bar"));
+    const introWord = cinemaIntro.querySelector("[data-intro-word]");
+    const introSub = cinemaIntro.querySelector("[data-intro-sub]");
+
+    document.body.classList.add("intro-lock");
+    window.gsap.set(heroWordEl, { opacity: 0 });
+    window.gsap.set(heroSubs, { y: 18, opacity: 0 });
+    if (heroAmbient) window.gsap.set(heroAmbient, { scale: 1.09 });
+    if (pageProgress) window.gsap.set(pageProgress, { opacity: 0, y: -10 });
+
+    const fontsReady = document.fonts && document.fonts.ready
+      ? Promise.race([
+          document.fonts.ready,
+          new Promise((r) => window.setTimeout(r, 350)),
+        ])
+      : Promise.resolve();
+
+    fontsReady.then(() => {
+      window.requestAnimationFrame(() => {
+        const heroRect = heroWordEl.getBoundingClientRect();
+        const wordRect = introWord.getBoundingClientRect();
+        const startScale = 1.12;
+        const startX = (window.innerWidth - wordRect.width * startScale) / 2;
+        const startY = (window.innerHeight - wordRect.height * startScale) / 2;
+        const subY = startY + wordRect.height * startScale + 18;
+
+        window.gsap.set(introWord, {
+          x: startX,
+          y: startY + 22,
+          scale: startScale * 1.04,
+          opacity: 0,
+        });
+        window.gsap.set(introSub, { y: subY + 10, opacity: 0 });
+
+        const finishIntro = () => {
+          document.body.classList.remove("intro-lock");
+          window.gsap.set(heroWordEl, { opacity: 1, clearProps: "opacity" });
+          cinemaIntro.classList.add("is-done");
+          window.gsap.set(heroSubs, { opacity: 1, y: 0, clearProps: "transform,opacity" });
+          if (heroAmbient) window.gsap.set(heroAmbient, { scale: 1 });
+          if (pageProgress) window.gsap.set(pageProgress, { opacity: 1, y: 0, clearProps: "transform,opacity" });
+          if (hasST) window.ScrollTrigger.refresh();
+        };
+
+        const tl = window.gsap.timeline({ onComplete: finishIntro });
+
+        tl.fromTo(
+          introBars,
+          { scaleY: 0, opacity: 0 },
+          {
+            scaleY: 1,
+            opacity: 0.88,
+            duration: 0.52,
+            stagger: { amount: 0.2, from: "center" },
+            ease: "expo.out",
+          },
+          0,
+        )
+          .to(
+            introWord,
+            {
+              y: startY,
+              scale: startScale,
+              opacity: 1,
+              duration: 0.5,
+              ease: "expo.out",
+            },
+            0.12,
+          )
+          .to(
+            introSub,
+            { y: subY, opacity: 1, duration: 0.34, ease: "power2.out" },
+            0.34,
+          )
+          .to(
+            introSub,
+            { y: subY - 8, opacity: 0, duration: 0.22, ease: "power2.in" },
+            0.74,
+          )
+          .to(
+            introBars,
+            {
+              x: (i) => (i - 4) * Math.max(70, window.innerWidth * 0.095),
+              opacity: 0,
+              duration: 0.66,
+              stagger: { amount: 0.12, from: "center" },
+              ease: "power3.inOut",
+            },
+            0.78,
+          )
+          .to(
+            introBg,
+            { opacity: 0, duration: 0.58, ease: "power2.out" },
+            0.82,
+          )
+          .to(
+            heroAmbient,
+            { scale: 1, duration: 0.92, ease: "expo.out" },
+            0.82,
+          )
+          .to(
+            introWord,
+            {
+              x: heroRect.left,
+              y: heroRect.top,
+              scale: 1,
+              duration: 0.76,
+              ease: "expo.inOut",
+            },
+            0.82,
+          )
+          .to(
+            heroSubs,
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.56,
+              stagger: 0.07,
+              ease: "power3.out",
+              clearProps: "transform",
+            },
+            1.42,
+          )
+          .to(
+            pageProgress,
+            { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" },
+            1.48,
+          );
+
+        const skipNow = () => tl.progress(1);
+        cinemaIntro.addEventListener("click", skipNow, { once: true });
+        window.addEventListener(
+          "keydown",
+          (e) => {
+            if (e.key === "Escape" && !cinemaIntro.classList.contains("is-done")) {
+              skipNow();
+            }
+          },
+          { once: true },
+        );
+      });
+    });
+  }
+
+  runCinemaIntro();
+
+  /* ------------------------------------------------------------------
+     6. Master 19-Scene Dataset (Zero Middle Dots!)
      ------------------------------------------------------------------ */
   const SCENE_DATA = [
     {
       num: "01",
       tc: "00:01",
-      sec: 0.9,
+      sec: 1,
       img: "src/media/scenes/s01-brief-faces.webp",
-      title: "Classroom listeners",
+      title: "Classroom brief",
+      quip: "Nodding like we understood the brief.",
       size: "medium",
       sizeLabel: "Medium Close-Up",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "Eye-level profile puts you right beside us during the brief.",
+      why: "Eye-level three-shot reads deadpan silence before the slide drops.",
     },
     {
       num: "02",
       tc: "00:03",
-      sec: 2.6,
+      sec: 3,
       img: "src/media/scenes/s02-brief-screen.webp",
       title: "Assignment slide",
+      quip: "The slide that cancelled our weekend.",
       size: "wide",
       sizeLabel: "Wide Shot",
       angle: "low",
       angleLabel: "Low Angle",
-      why: "Low backlit silhouettes make the projector feel like a boss fight.",
+      why: "Silhouetted wide frame makes the projector loom over the whole room.",
     },
     {
       num: "03",
       tc: "00:06",
-      sec: 6.5,
+      sec: 6,
       img: "src/media/scenes/s03-watch.webp",
       title: "5:44 AM watch",
+      quip: "5:44 AM. Pure delusion.",
       size: "ecu",
       sizeLabel: "Extreme Close-Up",
       angle: "high",
-      angleLabel: "High Angle POV",
-      why: "Straight-down POV sells first-person morning regret.",
+      angleLabel: "High Angle",
+      why: "Blue dawn light + macro dial establishes exhaustion in one frame.",
     },
     {
       num: "04",
       tc: "00:12",
-      sec: 12.5,
+      sec: 12,
       img: "src/media/scenes/s04-calendar.webp",
-      title: "Deadline calendar",
+      title: "Red deadline",
+      quip: "Circling a deadline buys zero hours.",
       size: "closeup",
       sizeLabel: "Close-Up",
       angle: "high",
       angleLabel: "High Angle",
-      why: "High desk framing turns cheap paper into a countdown.",
+      why: "High desk angle turns a cheap red pen into real ticking stakes.",
     },
     {
       num: "05",
       tc: "00:14",
-      sec: 14.5,
+      sec: 14,
       img: "src/media/scenes/s05-abyss.webp",
-      title: "Void stare",
+      title: "Bedroom void",
+      quip: "Mandatory stare into the void.",
       size: "medium",
       sizeLabel: "Medium Shot",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "Dead-center eye level lets the blue shadows do the comedy.",
+      why: "Cold window light vs one warm lamp splits the frame in half.",
     },
     {
       num: "06",
       tc: "00:17",
-      sec: 16.8,
+      sec: 17,
       img: "src/media/scenes/s06-stove-flame.webp",
-      title: "Gas burner ignition",
+      title: "Gas burner spark",
+      quip: "Michelin flame for cheap noodles.",
       size: "ecu",
       sizeLabel: "Extreme Close-Up",
       angle: "low",
       angleLabel: "Low Angle",
-      why: "Counter-level macro makes boiling water look way too heroic.",
+      why: "Burner-level macro makes boiling water look like an action film.",
     },
     {
       num: "07",
       tc: "00:18",
-      sec: 18.5,
+      sec: 18,
       img: "src/media/scenes/s07-noodles.webp",
-      title: "Instant noodles",
+      title: "Boiling noodles",
+      quip: "Peak nutrition. Luxury framing.",
       size: "closeup",
       sizeLabel: "Close-Up",
       angle: "birdseye",
       angleLabel: "Birds-Eye",
-      why: "True 90 degree overhead turns cheap noodles into fine art.",
+      why: "90 degree overhead turns student instant noodles into food cinema.",
     },
     {
       num: "08",
       tc: "00:21",
-      sec: 21.4,
+      sec: 21,
       img: "src/media/scenes/s08-dumbbell.webp",
-      title: "Four-rep workout",
+      title: "Four reps",
+      quip: "Four reps. Basically an athlete.",
       size: "medium",
       sizeLabel: "Medium Close-Up",
       angle: "low",
-      angleLabel: "Low / Inverted",
-      why: "Inverted angle right over the weight exaggerates four lazy reps.",
+      angleLabel: "Low Angle",
+      why: "Inverted low angle sells the joke of doing four reps and quitting.",
     },
     {
       num: "09",
       tc: "00:25",
-      sec: 25.5,
+      sec: 25,
       img: "src/media/scenes/s09-brainstorm.webp",
-      title: "Backlit table",
+      title: "Group brainstorm",
+      quip: "Laptop open. Zero actual plan.",
       size: "wide",
       sizeLabel: "Wide Shot",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "Symmetric wide shot establishes the whole team at once.",
+      why: "Backlit wide room establishes all three teammates stalling together.",
     },
     {
       num: "10",
       tc: "00:28",
-      sec: 28.5,
+      sec: 28,
       img: "src/media/scenes/s10-foosball-wide.webp",
-      title: "Foosball detour",
+      title: "Foosball break",
+      quip: "Five-minute break. Allegedly.",
       size: "wide",
       sizeLabel: "Wide Shot",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "Tall window grid shows how completely off-track we got.",
+      why: "Full window grid framing captures the entire procrastination detour.",
     },
     {
       num: "11",
       tc: "00:31",
-      sec: 31.5,
+      sec: 31,
       img: "src/media/scenes/s11-foosball-macro.webp",
-      title: "Red striker macro",
+      title: "Red striker",
+      quip: "Losing at foosball in f/2.8.",
       size: "ecu",
       sizeLabel: "Extreme Close-Up",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "f/2.8 bokeh makes plastic foosball feel like a World Cup final.",
+      why: "Shallow f/2.8 focus pops the red plastic figurine straight off the table.",
     },
     {
       num: "12",
       tc: "00:36",
-      sec: 36.5,
+      sec: 36,
       img: "src/media/scenes/s12-desk-pen.webp",
-      title: "Grabbing the pen",
+      title: "Desk reset",
+      quip: "Behind schedule. Grab the pen.",
       size: "closeup",
       sizeLabel: "Close-Up",
       angle: "high",
       angleLabel: "High Angle",
-      why: "Warm overhead desk shot marks procrastination finally ending.",
+      why: "High angle marks the pivot from stalling to finally getting work done.",
     },
     {
       num: "13",
       tc: "00:41",
-      sec: 40.6,
+      sec: 41,
       img: "src/media/scenes/s13-pen-nib.webp",
       title: "Pen nib macro",
+      quip: "Unnecessary drama for a ballpoint.",
       size: "ecu",
       sizeLabel: "Extreme Close-Up",
       angle: "low",
       angleLabel: "Low Angle",
-      why: "Paper-level low macro turns a pen into an action prop.",
+      why: "Paper-level macro turns a regular pen into a sword unsheathing.",
     },
     {
       num: "14",
       tc: "00:44",
-      sec: 44.5,
+      sec: 44,
       img: "src/media/scenes/s14-shotlist-focus.webp",
-      title: "Writing shot list",
+      title: "Shot list focus",
+      quip: "Shot list written. Hoping it works.",
       size: "ecu",
       sizeLabel: "Extreme Close-Up",
       angle: "pov",
-      angleLabel: "Over-the-Shoulder",
-      why: "Sharp nib foreground over soft glasses shows real depth.",
+      angleLabel: "POV / OTS",
+      why: "Shallow foreground focus pulls straight onto the written shot list.",
     },
     {
       num: "15",
       tc: "00:50",
-      sec: 50.5,
+      sec: 50,
       img: "src/media/scenes/s15-plant.webp",
       title: "Sunlit plant",
+      quip: "Picked the room for this plant.",
       size: "closeup",
       sizeLabel: "Close-Up",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "Backlit leaves justify picking the entire room for one plant.",
+      why: "Golden-hour backlight gives the montage one quiet visual breather.",
     },
     {
       num: "16",
       tc: "00:52",
-      sec: 52.5,
+      sec: 52,
       img: "src/media/scenes/s16-phone-rig.webp",
       title: "Monitor POV",
+      quip: "Filming ourselves filming ourselves.",
       size: "medium",
       sizeLabel: "Medium Close-Up",
       angle: "pov",
       angleLabel: "POV / OTS",
-      why: "Frame inside a frame lets you watch us film the film.",
+      why: "Frame inside a frame shows the real behind-the-scenes rig in action.",
     },
     {
       num: "17",
       tc: "00:56",
-      sec: 56.5,
+      sec: 56,
       img: "src/media/scenes/s17-laptop-close.webp",
-      title: "Laptop close",
+      title: "Laptop snap",
+      quip: "One laptop snap into edit mode.",
       size: "closeup",
       sizeLabel: "Close-Up",
       angle: "low",
       angleLabel: "Low Angle",
-      why: "Table-height angle gives the lid real punch into the edit.",
+      why: "Table-height angle gives the lid shut enough force to launch post.",
     },
     {
       num: "18",
       tc: "01:01",
-      sec: 61.4,
+      sec: 61,
       img: "src/media/scenes/s18-resolve.webp",
       title: "DaVinci scopes",
+      quip: "Way too many DaVinci nodes.",
       size: "medium",
       sizeLabel: "Medium Close-Up",
       angle: "eye",
       angleLabel: "Eye Level",
-      why: "Direct eye-level edit shot layered with live wheels and scopes.",
+      why: "Direct eye-level monitor shot layered with live wheels and scopes.",
     },
     {
       num: "19",
       tc: "01:05",
-      sec: 65.5,
+      sec: 65,
       img: "src/media/scenes/s19-finale.webp",
       title: "High-five finale",
+      quip: "We survived Semester 4.",
       size: "wide",
       sizeLabel: "Wide Shot",
       angle: "birdseye",
       angleLabel: "Birds-Eye",
-      why: "Full overhead clears space for the masked ROUTINE title.",
+      why: "Full overhead clears space for the depth-masked red ROUTINE title.",
     },
   ];
 
+  /* ------------------------------------------------------------------
+     7. 19-Scene Horizontal Cinema Reel (#scenes: Clean Drag + Act Jumps)
+     ------------------------------------------------------------------ */
+  const sceneRail = document.querySelector("[data-scene-rail]");
+  const railCounter = document.querySelector("[data-rail-counter]");
+  const railFill = document.querySelector("[data-rail-fill]");
+  const railPrev = document.querySelector("[data-rail-prev]");
+  const railNext = document.querySelector("[data-rail-next]");
+  const actBar = document.querySelector("[data-act-bar]");
+  const actGlider = document.querySelector("[data-act-glider]");
+  const railActBtns = Array.from(document.querySelectorAll("[data-rail-act]"));
+
+  let lastActIdx = -1;
+
+  function updateRailIndicators(ratio, immediate = false) {
+    const r = Math.max(0, Math.min(1, ratio));
+    if (railFill) {
+      railFill.style.transform = `scaleX(${Math.max(0.05, r).toFixed(4)})`;
+    }
+    const approxIdx = Math.min(
+      SCENE_DATA.length - 1,
+      Math.max(0, Math.round(r * (SCENE_DATA.length - 1))),
+    );
+    if (railCounter) {
+      railCounter.textContent = `${String(approxIdx + 1).padStart(2, "0")} / ${SCENE_DATA.length}`;
+    }
+    let activeAct = 0;
+    railActBtns.forEach((btn, i) => {
+      if (approxIdx >= Number(btn.dataset.railAct || 0)) activeAct = i;
+    });
+    if (activeAct !== lastActIdx || immediate) {
+      lastActIdx = activeAct;
+      railActBtns.forEach((btn, i) => {
+        btn.classList.toggle("is-active", i === activeAct);
+      });
+      positionGlider(actGlider, actBar, railActBtns[activeAct], immediate);
+    }
+  }
+
+  if (sceneRail) {
+    SCENE_DATA.forEach((item) => {
+      const link = document.createElement("a");
+      link.className = "nf-poster";
+      link.href = `watch.html?t=${item.sec}&scene=${encodeURIComponent(item.title)}`;
+      link.dataset.cursorMedia = "";
+      link.dataset.sceneIdx = String(Number(item.num) - 1);
+
+      const img = document.createElement("img");
+      img.src = item.img;
+      img.alt = `Scene ${item.num}: ${item.title} (${item.sizeLabel}, ${item.angleLabel})`;
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.draggable = false;
+
+      const scrim = document.createElement("div");
+      scrim.className = "nf-poster-scrim";
+      scrim.setAttribute("aria-hidden", "true");
+
+      const overlay = document.createElement("div");
+      overlay.className = "nf-poster-overlay";
+
+      const top = document.createElement("div");
+      top.className = "nf-poster-top";
+      const tcGroup = document.createElement("span");
+      tcGroup.className = "nf-poster-tc-group";
+      const numSpan = document.createElement("span");
+      numSpan.className = "nf-poster-num";
+      numSpan.textContent = item.num;
+      const tcSpan = document.createElement("span");
+      tcSpan.className = "nf-poster-tc";
+      tcSpan.textContent = item.tc;
+      tcGroup.append(numSpan, tcSpan);
+
+      const spec = document.createElement("span");
+      spec.className = "nf-poster-spec";
+      spec.textContent = `${item.sizeLabel} / ${item.angleLabel}`;
+      top.append(tcGroup, spec);
+
+      const title = document.createElement("h3");
+      title.className = "nf-poster-title";
+      title.textContent = item.title;
+
+      const drawer = document.createElement("div");
+      drawer.className = "nf-poster-drawer";
+      const drawerInner = document.createElement("div");
+      drawerInner.className = "nf-poster-drawer-inner";
+      const quip = document.createElement("p");
+      quip.className = "nf-poster-quip";
+      quip.textContent = item.quip;
+      const playPill = document.createElement("span");
+      playPill.className = "nf-poster-play";
+      playPill.append(makeSymbolIcon("ico-play", "ico-play"), document.createTextNode(item.tc));
+      drawerInner.append(quip, playPill);
+      drawer.append(drawerInner);
+
+      overlay.append(top, title, drawer);
+      link.append(img, scrim, overlay);
+      sceneRail.append(link);
+    });
+
+    const posters = Array.from(sceneRail.querySelectorAll(".nf-poster"));
+
+    sceneRail.addEventListener(
+      "scroll",
+      () => {
+        const maxX = Math.max(1, sceneRail.scrollWidth - sceneRail.clientWidth);
+        updateRailIndicators(sceneRail.scrollLeft / maxX, false);
+      },
+      { passive: true },
+    );
+
+    // Smooth pointer drag-to-scroll on desktop without intercepting real clicks
+    let isDragging = false;
+    let dragMoved = false;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+
+    sceneRail.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      isDragging = true;
+      dragMoved = false;
+      dragStartX = e.clientX;
+      dragStartScroll = sceneRail.scrollLeft;
+      sceneRail.classList.add("is-dragging");
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 6) dragMoved = true;
+      if (dragMoved) {
+        sceneRail.scrollLeft = dragStartScroll - dx;
+      }
+    });
+
+    const stopRailDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      sceneRail.classList.remove("is-dragging");
+      if (dragMoved) {
+        window.setTimeout(() => {
+          dragMoved = false;
+        }, 40);
+      }
+    };
+    window.addEventListener("pointerup", stopRailDrag);
+    window.addEventListener("pointercancel", stopRailDrag);
+
+    sceneRail.addEventListener(
+      "click",
+      (e) => {
+        if (dragMoved) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true,
+    );
+
+    window.requestAnimationFrame(() => updateRailIndicators(0, true));
+    window.addEventListener(
+      "resize",
+      () => positionGlider(actGlider, actBar, railActBtns[Math.max(0, lastActIdx)], true),
+      { passive: true },
+    );
+
+    function scrollRailByCards(deltaCards) {
+      const card = posters[0];
+      const step = card ? card.getBoundingClientRect().width + 20 : 380;
+      sceneRail.scrollBy({
+        left: deltaCards * step,
+        behavior: REDUCED_MOTION ? "auto" : "smooth",
+      });
+    }
+
+    railPrev?.addEventListener("click", () => scrollRailByCards(-2));
+    railNext?.addEventListener("click", () => scrollRailByCards(2));
+
+    railActBtns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        const targetIdx = Number(btn.dataset.railAct || 0);
+        const targetCard = posters[targetIdx];
+        lastActIdx = idx;
+        railActBtns.forEach((b, i) => b.classList.toggle("is-active", i === idx));
+        positionGlider(actGlider, actBar, btn, false);
+        if (targetCard) {
+          const padLeft = parseFloat(window.getComputedStyle(sceneRail).paddingLeft) || 24;
+          const targetLeft = Math.max(0, targetCard.offsetLeft - padLeft);
+          sceneRail.scrollTo({
+            left: targetLeft,
+            behavior: REDUCED_MOTION ? "auto" : "smooth",
+          });
+        }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     8. Framing & Camera Angles Spotlight + Sliding Pill Selector (#angles)
+     ------------------------------------------------------------------ */
   const ATLAS_CONFIG = {
     size: [
-      { key: "wide", label: "Wide Shot", heading: "Wide Shots (4)", note: "Sets the room before things fall apart." },
-      { key: "medium", label: "Medium", heading: "Medium Shots (5)", note: "Faces, deadpan reactions, and four lazy reps." },
-      { key: "closeup", label: "Close-Up", heading: "Close-Ups (5)", note: "Single props carrying the whole beat." },
-      { key: "ecu", label: "Extreme Close-Up", heading: "Extreme Close-Ups (5)", note: "Tamron 17-70mm f/2.8 right on top of mundane objects." },
+      { key: "wide", label: "Wide Shot", count: 4, heading: "Wide Shots (4)", note: "Sets the room before things fall apart." },
+      { key: "medium", label: "Medium", count: 5, heading: "Medium Shots (5)", note: "Faces, deadpan reactions, and four lazy reps." },
+      { key: "closeup", label: "Close-Up", count: 5, heading: "Close-Ups (5)", note: "Single props carrying the whole beat." },
+      { key: "ecu", label: "Extreme Close-Up", count: 5, heading: "Extreme Close-Ups (5)", note: "Tamron 17-70mm f/2.8 right on top of mundane objects." },
     ],
     angle: [
-      { key: "birdseye", label: "Birds-Eye", heading: "Birds-Eye (2)", note: "Straight 90 degree overhead for noodles and the closing high five." },
-      { key: "high", label: "High Angle", heading: "High Angle (3)", note: "Looking down at watches, deadlines, and notebooks." },
-      { key: "low", label: "Low Angle", heading: "Low & Inverted Angles (5)", note: "Desk-level and upside-down angles making small moments absurdly dramatic." },
-      { key: "eye", label: "Eye Level", heading: "Eye Level (7)", note: "Honest documentary height for talking, stalling, and grading." },
-      { key: "pov", label: "POV / OTS", heading: "POV & Over-the-Shoulder (2)", note: "Behind the pen nib and behind the monitor rig." },
+      { key: "birdseye", label: "Birds-Eye", count: 2, heading: "Birds-Eye (2)", note: "Straight 90 degree overhead for noodles and the closing high five." },
+      { key: "high", label: "High Angle", count: 3, heading: "High Angle (3)", note: "Looking down at watches, deadlines, and notebooks." },
+      { key: "low", label: "Low Angle", count: 5, heading: "Low & Inverted (5)", note: "Desk-level and upside-down angles making small beats dramatic." },
+      { key: "eye", label: "Eye Level", count: 7, heading: "Eye Level (7)", note: "Honest documentary height for talking, stalling, and grading." },
+      { key: "pov", label: "POV / OTS", count: 2, heading: "POV & OTS (2)", note: "Behind the pen nib and behind the monitor rig." },
     ],
   };
 
-  const SVG_NS = "http://www.w3.org/2000/svg";
-  function makeCozyArrow(symbolId, cls = "ico-arrow scene-go") {
-    const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("class", cls);
-    svg.setAttribute("aria-hidden", "true");
-    const use = document.createElementNS(SVG_NS, "use");
-    use.setAttribute("href", `#${symbolId}`);
-    svg.append(use);
-    return svg;
-  }
-
   const atlasModeBtns = Array.from(document.querySelectorAll("[data-atlas-mode]"));
+  const atlasBar = document.querySelector("[data-atlas-bar]");
+  const atlasGlider = document.querySelector("[data-atlas-glider]");
   const atlasFiltersEl = document.querySelector("[data-atlas-filters]");
   const atlasHeadingEl = document.querySelector("[data-atlas-heading]");
   const atlasNoteEl = document.querySelector("[data-atlas-note]");
-  const atlasGridEl = document.querySelector("[data-atlas-grid]");
+  const atlasStripEl = document.querySelector("[data-atlas-strip]");
+  const spotStageEl = document.querySelector("[data-spotlight-stage]");
+  const spotA = document.querySelector("[data-spot-a]");
+  const spotB = document.querySelector("[data-spot-b]");
+  const spotMedia = document.querySelector("[data-spotlight-media]");
+  const spotPrimary = document.querySelector("[data-spot-primary]");
+  const spotAngle = document.querySelector("[data-spot-angle]");
+  const spotTc = document.querySelector("[data-spot-tc]");
+  const spotTitle = document.querySelector("[data-spot-title]");
+  const spotWhy = document.querySelector("[data-spot-why]");
+  const spotWatch = document.querySelector("[data-spot-watch]");
+  const spotWatchLabel = document.querySelector("[data-spot-watch-label]");
 
   let atlasMode = "size";
   let atlasFilter = "wide";
+  let activeSpotLayer = "a";
+  let currentSpotScene = null;
 
-  function renderAtlasFilters() {
+  function syncAtlasGlider(immediate = false) {
+    if (!atlasFiltersEl) return;
+    const activeBtn = atlasFiltersEl.querySelector(".nf-cat-tab.is-active");
+    positionGlider(atlasGlider, atlasBar, activeBtn, immediate);
+  }
+
+  function showSpotlightScene(item, animate = true) {
+    if (!item || (currentSpotScene && currentSpotScene.num === item.num && animate)) return;
+    currentSpotScene = item;
+
+    if (spotPrimary) {
+      spotPrimary.textContent = atlasMode === "size" ? item.sizeLabel : item.angleLabel;
+    }
+    if (spotAngle) {
+      spotAngle.textContent = atlasMode === "size" ? item.angleLabel : item.sizeLabel;
+    }
+    if (spotTc) spotTc.textContent = item.tc;
+    if (spotTitle) spotTitle.textContent = item.title;
+    if (spotWhy) spotWhy.textContent = item.why;
+    if (spotWatch) {
+      spotWatch.href = `watch.html?t=${item.sec}&scene=${encodeURIComponent(item.title)}`;
+    }
+    if (spotWatchLabel) spotWatchLabel.textContent = `Watch from ${item.tc}`;
+
+    if (spotA && spotB) {
+      const prevImg = activeSpotLayer === "a" ? spotA : spotB;
+      const nextImg = activeSpotLayer === "a" ? spotB : spotA;
+      activeSpotLayer = activeSpotLayer === "a" ? "b" : "a";
+
+      nextImg.src = item.img;
+      nextImg.alt = `${item.title} (${item.sizeLabel}, ${item.angleLabel})`;
+
+      if (animate && hasGSAP && !REDUCED_MOTION) {
+        prevImg.classList.remove("is-active");
+        prevImg.classList.add("is-under");
+        nextImg.classList.remove("is-under");
+        nextImg.classList.add("is-active");
+
+        window.gsap.to(prevImg, {
+          xPercent: -3,
+          duration: 0.4,
+          ease: EASE_SNAP,
+          overwrite: "auto",
+        });
+
+        window.gsap.fromTo(
+          nextImg,
+          { clipPath: "inset(0% 0% 0% 100%)", xPercent: 3 },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            xPercent: 0,
+            duration: 0.44,
+            ease: EASE_SNAP,
+            overwrite: "auto",
+            onComplete: () => {
+              prevImg.classList.remove("is-under");
+              window.gsap.set(prevImg, { clearProps: "clipPath,transform" });
+              window.gsap.set(nextImg, { clearProps: "clipPath,transform" });
+            },
+          },
+        );
+      } else {
+        prevImg.classList.remove("is-active", "is-under");
+        nextImg.classList.remove("is-under");
+        nextImg.classList.add("is-active");
+      }
+    }
+
+    if (atlasStripEl) {
+      atlasStripEl.querySelectorAll(".nf-strip-thumb").forEach((btn) => {
+        const on = btn.dataset.num === item.num;
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-selected", String(on));
+      });
+    }
+  }
+
+  spotMedia?.addEventListener("click", () => {
+    if (!currentSpotScene) return;
+    window.location.href = `watch.html?t=${currentSpotScene.sec}&scene=${encodeURIComponent(currentSpotScene.title)}`;
+  });
+
+  function renderAtlasFilters(immediate = false) {
     if (!atlasFiltersEl) return;
     const defs = ATLAS_CONFIG[atlasMode] || ATLAS_CONFIG.size;
     atlasFiltersEl.textContent = "";
     defs.forEach((def) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `filter-pill${def.key === atlasFilter ? " is-active" : ""}`;
-      btn.textContent = def.label;
+      btn.className = `nf-cat-tab${def.key === atlasFilter ? " is-active" : ""}`;
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = def.label;
+      const countSpan = document.createElement("span");
+      countSpan.className = "cat-cnt";
+      countSpan.textContent = String(def.count);
+      btn.append(labelSpan, countSpan);
+
       btn.addEventListener("click", () => {
         if (atlasFilter === def.key) return;
         atlasFilter = def.key;
-        renderAtlasFilters();
-        renderAtlasGrid(true);
+        atlasFiltersEl.querySelectorAll(".nf-cat-tab").forEach((b) => {
+          b.classList.toggle("is-active", b === btn);
+        });
+        syncAtlasGlider(false);
+        renderAtlasStrip(true);
       });
       atlasFiltersEl.append(btn);
     });
+    window.requestAnimationFrame(() => syncAtlasGlider(immediate));
   }
 
-  function renderAtlasGrid(animate = false) {
-    if (!atlasGridEl) return;
+  function renderAtlasStrip(animate = false) {
+    if (!atlasStripEl) return;
     const defs = ATLAS_CONFIG[atlasMode] || ATLAS_CONFIG.size;
     const activeDef = defs.find((d) => d.key === atlasFilter) || defs[0];
-    if (atlasHeadingEl) atlasHeadingEl.textContent = activeDef.heading;
+    if (atlasHeadingEl) {
+      if (animate) decodeTelemetry(atlasHeadingEl, activeDef.heading, 0.48);
+      else atlasHeadingEl.textContent = activeDef.heading;
+    }
     if (atlasNoteEl) atlasNoteEl.textContent = activeDef.note;
 
     const matches = SCENE_DATA.filter((item) => item[atlasMode] === activeDef.key);
+    atlasStripEl.textContent = "";
 
-    atlasGridEl.textContent = "";
-    matches.forEach((item) => {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "atlas-card";
-      card.dataset.jump = String(item.sec);
-      card.dataset.cursorMedia = "";
-      card.dataset.tiltCard = "";
-      card.addEventListener("click", () => scrollToFilmAndPlay(item.sec));
+    matches.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `nf-strip-thumb${idx === 0 ? " is-active" : ""}`;
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", String(idx === 0));
+      btn.dataset.num = item.num;
 
-      const thumb = document.createElement("div");
-      thumb.className = "atlas-thumb";
       const img = document.createElement("img");
       img.src = item.img;
-      img.alt = `${item.title} (${item.sizeLabel}, ${item.angleLabel})`;
+      img.alt = `${item.title} (${item.tc})`;
       img.loading = "lazy";
       img.decoding = "async";
 
-      const brackets = document.createElement("span");
-      brackets.className = "vf-brackets";
-      brackets.setAttribute("aria-hidden", "true");
-      brackets.innerHTML = "<i></i><i></i><i></i><i></i>";
+      const label = document.createElement("span");
+      label.textContent = `${item.tc}  ${item.title}`;
 
-      const jumpBadge = document.createElement("span");
-      jumpBadge.className = "vf-jump";
-      jumpBadge.setAttribute("aria-hidden", "true");
-      const jumpTxt = document.createElement("span");
-      jumpTxt.textContent = `JUMP ${item.tc}`;
-      jumpBadge.append(jumpTxt, makeCozyArrow("ico-arrow-ur", "ico-arrow ico-ur"));
-
-      thumb.append(img, brackets, jumpBadge);
-
-      const tags = document.createElement("div");
-      tags.className = "atlas-tags";
-      const primary = document.createElement("span");
-      primary.className = "atlas-badge-primary";
-      primary.textContent = atlasMode === "size" ? item.sizeLabel : item.angleLabel;
-      const sec = document.createElement("span");
-      sec.className = "atlas-badge-sec";
-      sec.textContent = `${item.tc} · ${atlasMode === "size" ? item.angleLabel : item.sizeLabel}`;
-      tags.append(primary, sec);
-
-      const title = document.createElement("p");
-      title.className = "atlas-title";
-      title.textContent = item.title;
-
-      const why = document.createElement("p");
-      why.className = "atlas-why";
-      why.textContent = item.why;
-
-      card.append(thumb, tags, title, why);
-      atlasGridEl.append(card);
+      btn.append(img, label);
+      btn.addEventListener("click", () => showSpotlightScene(item, true));
+      btn.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") showSpotlightScene(item, true);
+      });
+      atlasStripEl.append(btn);
     });
 
-    bindTiltCards(atlasGridEl);
-
-    if (animate && hasGSAP && !REDUCED_MOTION) {
-      const cards = atlasGridEl.querySelectorAll(".atlas-card");
-      window.gsap.fromTo(
-        cards,
-        { y: 12, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.42,
-          stagger: 0.04,
-          ease: "power2.out",
-          clearProps: "transform",
-        },
-      );
+    if (matches[0]) {
+      showSpotlightScene(matches[0], animate);
     }
-    if (hasST) window.ScrollTrigger.refresh();
   }
 
   atlasModeBtns.forEach((btn) => {
@@ -868,229 +1328,30 @@
         b.classList.toggle("is-active", on);
         b.setAttribute("aria-selected", String(on));
       });
-      renderAtlasFilters();
-      renderAtlasGrid(true);
+      renderAtlasFilters(true);
+      renderAtlasStrip(true);
     });
   });
 
-  renderAtlasFilters();
-  renderAtlasGrid(false);
+  window.addEventListener("resize", () => syncAtlasGlider(true), { passive: true });
+  renderAtlasFilters(true);
+  renderAtlasStrip(false);
 
   /* ------------------------------------------------------------------
-     5. Master Screening Room Video Player + Chapters + Local 4K Switch
-     ------------------------------------------------------------------ */
-  const video = document.getElementById("routine-video");
-  const cinemaFrame = document.querySelector(".cinema-frame");
-  const overlayBtn = document.querySelector("[data-v-overlay]");
-  const seekBar = document.getElementById("seek-bar");
-  const vToggleBtn = document.querySelector("[data-v-toggle]");
-  const vTimeEl = document.querySelector("[data-v-time]");
-  const vMuteBtn = document.querySelector("[data-v-mute]");
-  const vQualityBtn = document.querySelector("[data-v-quality]");
-  const vFsBtn = document.querySelector("[data-v-fs]");
-  const chapBtns = Array.from(document.querySelectorAll("[data-v-seek]"));
-
-  function syncPlayerUI() {
-    if (!video) return;
-    const dur =
-      Number.isFinite(video.duration) && video.duration > 0
-        ? video.duration
-        : 68.04;
-    const cur = video.currentTime || 0;
-    const pct = Math.max(0, Math.min(100, (cur / dur) * 100));
-    if (seekBar) {
-      seekBar.max = String(dur);
-      seekBar.value = String(cur);
-      seekBar.style.setProperty("--seek-pct", `${pct.toFixed(2)}%`);
-    }
-    if (vTimeEl) {
-      vTimeEl.textContent = `${formatTC(cur)} / ${formatTC(dur)}`;
-    }
-    const playing = !video.paused && !video.ended;
-    cinemaFrame?.classList.toggle("is-playing", playing);
-    if (vToggleBtn) {
-      vToggleBtn.textContent = playing ? "Pause" : "Play";
-      vToggleBtn.dataset.playing = String(playing);
-    }
-    let activeChap = 0;
-    chapBtns.forEach((btn, i) => {
-      if (cur >= Number(btn.dataset.vSeek) - 0.15) activeChap = i;
-    });
-    chapBtns.forEach((btn, i) => {
-      btn.classList.toggle("is-active", i === activeChap);
-    });
-  }
-
-  function togglePlayback() {
-    if (!video) return;
-    if (video.paused || video.ended) {
-      video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
-  }
-
-  function scrollToFilmAndPlay(seekSec = null) {
-    const filmSection = document.getElementById("film");
-    filmSection?.scrollIntoView({
-      behavior: REDUCED_MOTION ? "auto" : "smooth",
-      block: "start",
-    });
-    if (!video) return;
-    const run = () => {
-      if (typeof seekSec === "number") {
-        video.currentTime = seekSec;
-      }
-      video.muted = false;
-      if (vMuteBtn) vMuteBtn.textContent = "Sound";
-      syncPlayerUI();
-      video.play().catch(() => {});
-    };
-    if (video.readyState >= 1) {
-      run();
-    } else {
-      video.addEventListener("loadedmetadata", run, { once: true });
-      video.load();
-    }
-  }
-
-  document.querySelectorAll("[data-play-hero]").forEach((btn) => {
-    btn.addEventListener("click", () => scrollToFilmAndPlay(null));
-  });
-
-  document.querySelectorAll("[data-jump]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      scrollToFilmAndPlay(Number(btn.dataset.jump) || 0);
-    });
-  });
-
-  overlayBtn?.addEventListener("click", togglePlayback);
-  video?.addEventListener("click", togglePlayback);
-  vToggleBtn?.addEventListener("click", togglePlayback);
-  video?.addEventListener("play", syncPlayerUI);
-  video?.addEventListener("pause", syncPlayerUI);
-  video?.addEventListener("ended", syncPlayerUI);
-  video?.addEventListener("timeupdate", syncPlayerUI);
-  video?.addEventListener("loadedmetadata", syncPlayerUI);
-
-  seekBar?.addEventListener("input", () => {
-    if (!video) return;
-    video.currentTime = Number(seekBar.value) || 0;
-    syncPlayerUI();
-  });
-
-  vMuteBtn?.addEventListener("click", () => {
-    if (!video) return;
-    video.muted = !video.muted;
-    vMuteBtn.textContent = video.muted ? "Muted" : "Sound";
-  });
-
-  vFsBtn?.addEventListener("click", () => {
-    if (!video) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen?.().catch(() => {});
-    } else if (video.requestFullscreen) {
-      video.requestFullscreen().catch(() => {});
-    }
-  });
-
-  chapBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (!video) return;
-      video.currentTime = Number(btn.dataset.vSeek) || 0;
-      syncPlayerUI();
-      video.play().catch(() => {});
-    });
-  });
-
-  if (vQualityBtn && video && window.location.protocol !== "file:") {
-    const masterUrl = "src/Project/Final_MulmedProject.mp4";
-    const webUrl = "src/videos/routine-web.mp4";
-    let is4k = false;
-    fetch(masterUrl, { method: "HEAD" })
-      .then((res) => {
-        if (!res.ok) return;
-        vQualityBtn.hidden = false;
-        vQualityBtn.addEventListener("click", () => {
-          const wasPlaying = !video.paused;
-          const at = video.currentTime || 0;
-          is4k = !is4k;
-          vQualityBtn.textContent = is4k ? "4K Master" : "HD Stream";
-          vQualityBtn.classList.toggle("is-accent", is4k);
-          video.src = is4k ? masterUrl : webUrl;
-          video.addEventListener(
-            "loadedmetadata",
-            () => {
-              video.currentTime = Math.min(at, video.duration || at);
-              if (wasPlaying) video.play().catch(() => {});
-            },
-            { once: true },
-          );
-          video.load();
-        });
-      })
-      .catch(() => {});
-  }
-
-  /* ------------------------------------------------------------------
-     6. Copy Technical Specs Receipt
-     ------------------------------------------------------------------ */
-  const copySpecsBtn = document.querySelector("[data-copy-specs]");
-  if (copySpecsBtn) {
-    const specText = [
-      "ROUTINE | Technical Metadata & Post-Production Specs",
-      "Duration: 1 minute 8 seconds (01:08, 1,701 frames)",
-      "Resolution & Aspect Ratio: 3840 x 2160 (4K UHD), 16:9",
-      "Frame Rate: 25 fps Constant Frame Rate",
-      "Audio Config: Stereo (2.0), 48 kHz, 320 kbps AAC-LC",
-      "File Format & Container: .MP4 (MPEG-4 Part 14, mp42)",
-      "Video & Audio Codec: H.264 (AVC) Main Profile + AAC-LC (57.1 Mbps)",
-      "Master File Size: 465.9 MB (488,521,016 bytes)",
-      "Capture & Editing Software: Sony a6700 & Tamron 17-70mm f/2.8, Premiere Pro (editing), DaVinci Resolve (color grading)",
-    ].join("\n");
-
-    const labelSpan = copySpecsBtn.querySelector("span:first-child");
-    let timerId = 0;
-    copySpecsBtn.addEventListener("click", async () => {
-      let ok = false;
-      try {
-        await navigator.clipboard.writeText(specText);
-        ok = true;
-      } catch {
-        const ta = document.createElement("textarea");
-        ta.value = specText;
-        ta.style.cssText = "position:fixed;opacity:0";
-        document.body.append(ta);
-        ta.select();
-        try {
-          ok = document.execCommand("copy");
-        } catch {
-          ok = false;
-        }
-        ta.remove();
-      }
-      if (labelSpan) labelSpan.textContent = ok ? "Copied" : "Copy specs";
-      window.clearTimeout(timerId);
-      timerId = window.setTimeout(() => {
-        if (labelSpan) labelSpan.textContent = "Copy specs";
-      }, 1800);
-    });
-  }
-
-  /* ------------------------------------------------------------------
-     7. 4-Pillar Clean 35mm Projector Gate Wipe
+     9. 4-Pillar 35mm Projector Gate Wipe & Accordion (#elements)
      ------------------------------------------------------------------ */
   const pillarCards = Array.from(document.querySelectorAll("[data-pillar-card]"));
   const pillarBtns = Array.from(document.querySelectorAll("[data-pillar-btn]"));
   const stillImgs = Array.from(document.querySelectorAll("[data-still]"));
   const stillMetaEl = document.querySelector("[data-still-meta]");
   const stillBox = document.querySelector("[data-still-box]");
+  const craftStageEl = document.querySelector("[data-stage-reveal]");
 
   const PILLAR_META = [
-    "01 / 04 · 00:06 · DAWN WATCH MACRO",
-    "02 / 04 · 00:17 · STOVE FLAME FOLEY",
-    "03 / 04 · 01:05 · MASKED KINETIC TITLE",
-    "04 / 04 · 01:01 · DAVINCI RESOLVE SCOPES",
+    "01 / 04  00:06  DAWN WATCH MACRO",
+    "02 / 04  00:17  STOVE FLAME FOLEY",
+    "03 / 04  01:05  MASKED KINETIC TITLE",
+    "04 / 04  01:01  DAVINCI RESOLVE SCOPES",
   ];
   let activePillar = 0;
 
@@ -1108,7 +1369,9 @@
       if (body) body.hidden = !on;
     });
 
-    if (stillMetaEl) stillMetaEl.textContent = PILLAR_META[idx] || PILLAR_META[0];
+    if (stillMetaEl) {
+      decodeTelemetry(stillMetaEl, PILLAR_META[idx] || PILLAR_META[0], 0.36);
+    }
 
     const prevImg = stillImgs[prevIdx];
     const nextImg = stillImgs[idx];
@@ -1124,9 +1387,9 @@
         prevImg.classList.remove("is-active");
         prevImg.classList.add("is-under");
         window.gsap.to(prevImg, {
-          xPercent: -6,
-          duration: 0.52,
-          ease: "expo.out",
+          xPercent: -3,
+          duration: 0.38,
+          ease: EASE_SNAP,
           overwrite: "auto",
         });
       }
@@ -1135,12 +1398,12 @@
       nextImg.classList.add("is-active");
       window.gsap.fromTo(
         nextImg,
-        { clipPath: "inset(0% 0% 0% 100%)", xPercent: 6 },
+        { clipPath: "inset(0% 0% 0% 100%)", xPercent: 3 },
         {
           clipPath: "inset(0% 0% 0% 0%)",
           xPercent: 0,
-          duration: 0.56,
-          ease: "expo.out",
+          duration: 0.42,
+          ease: EASE_SNAP,
           overwrite: "auto",
           onComplete: () => {
             if (prevImg) {
@@ -1169,5 +1432,425 @@
     setActivePillar((activePillar + 1) % pillarBtns.length);
   });
 
-  syncPlayerUI();
+  /* ------------------------------------------------------------------
+     10. Copy Technical Specs Receipt
+     ------------------------------------------------------------------ */
+  const copySpecsBtn = document.querySelector("[data-copy-specs]");
+  if (copySpecsBtn) {
+    const specText = [
+      "ROUTINE | Technical Metadata & Post-Production Specs",
+      "Duration: 1 minute 8 seconds (01:08, 1,701 frames)",
+      "Resolution & Aspect Ratio: 3840 x 2160 (4K UHD), 16:9",
+      "Frame Rate: 25 fps Constant Frame Rate",
+      "Audio Config: Stereo (2.0), 48 kHz, 320 kbps AAC-LC",
+      "File Format & Container: .MP4 (MPEG-4 Part 14, mp42)",
+      "Video & Audio Codec: H.264 (AVC) Main Profile + AAC-LC (57.1 Mbps)",
+      "Master File Size: 465.9 MB (488,521,016 bytes)",
+      "Capture & Editing Software: Sony a6700 & Tamron 17-70mm f/2.8, Premiere Pro (editing), DaVinci Resolve (color grading)",
+    ].join("\n");
+
+    const labelSpan = copySpecsBtn.querySelector("[data-copy-label]");
+    let timerId = 0;
+    copySpecsBtn.addEventListener("click", async () => {
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(specText);
+        ok = true;
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = specText;
+        ta.style.cssText = "position:fixed;opacity:0";
+        document.body.append(ta);
+        ta.select();
+        try {
+          ok = document.execCommand("copy");
+        } catch {
+          ok = false;
+        }
+        ta.remove();
+      }
+      if (labelSpan) labelSpan.textContent = ok ? "Copied" : "Copy specs";
+      window.clearTimeout(timerId);
+      timerId = window.setTimeout(() => {
+        if (labelSpan) labelSpan.textContent = "Copy specs";
+      }, 1800);
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     11. Calm, Grounded Editorial Scroll Reveals (Zero Parallax Dizziness)
+     - Clean SplitText word-mask rises (zero rotation, zero scrub drift)
+     - Soft single-axis media unveils (zero blur, zero RGB shift, micro scale)
+     - Subtle ScrambleText decode on select telemetry markers only
+     ------------------------------------------------------------------ */
+  function initCinemaReveals() {
+    if (!hasGSAP || !hasST || REDUCED_MOTION) return;
+
+    const mm = window.gsap.matchMedia();
+
+    mm.add("(min-width: 1px)", () => {
+      const splitInstances = [];
+
+      // 01. Clean Masked Word-by-Word Section Headings (Zero Rotation)
+      document.querySelectorAll("[data-split-heading]").forEach((heading) => {
+        const triggerEl = heading.closest("section") || heading;
+        if (hasSplitText) {
+          const split = window.SplitText.create(heading, {
+            type: "words",
+            mask: "words",
+            wordsClass: "split-word",
+            aria: "auto",
+          });
+          splitInstances.push(split);
+
+          window.gsap.fromTo(
+            split.words,
+            { yPercent: 105, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.58,
+              stagger: 0.045,
+              ease: EASE_SNAP,
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: triggerEl,
+                start: "top 84%",
+                once: true,
+              },
+            },
+          );
+        } else {
+          window.gsap.fromTo(
+            heading,
+            { y: 16, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.52,
+              ease: EASE_SNAP,
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: triggerEl,
+                start: "top 84%",
+                once: true,
+              },
+            },
+          );
+        }
+      });
+
+      // Quiet Architectural Hairlines
+      document.querySelectorAll("[data-draw-rule]").forEach((rule) => {
+        window.gsap.fromTo(
+          rule,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.68,
+            ease: EASE_GLIDE,
+            scrollTrigger: {
+              trigger: rule,
+              start: "top 88%",
+              once: true,
+            },
+          },
+        );
+      });
+
+      // Side Descriptions (Calm Short Rise)
+      document.querySelectorAll("[data-scroll-fade]").forEach((el) => {
+        window.gsap.fromTo(
+          el,
+          { y: 12, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.48,
+            ease: EASE_SNAP,
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 88%",
+              once: true,
+            },
+          },
+        );
+      });
+
+      // Subtle Telemetry Decode on Accent Labels Only
+      document.querySelectorAll("[data-scramble]").forEach((el) => {
+        const finalText = el.textContent || "";
+        window.ScrollTrigger.create({
+          trigger: el,
+          start: "top 90%",
+          once: true,
+          onEnter: () => decodeTelemetry(el, finalText, 0.38),
+        });
+      });
+
+      // 02. #scenes: Calm Staggered Card Arrival (Single Vertical Axis)
+      if (sceneRail) {
+        const introPosters = Array.from(sceneRail.querySelectorAll(".nf-poster")).slice(0, 5);
+        window.gsap.fromTo(
+          introPosters,
+          { y: 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.055,
+            ease: EASE_SNAP,
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: "#scenes",
+              start: "top 80%",
+              once: true,
+            },
+          },
+        );
+      }
+
+      // 03. #angles: Grounded Soft Curtain Unveil + Calm Thumbnail Settle
+      if (spotStageEl) {
+        const spotActiveImg = spotStageEl.querySelector(".nf-spot-img.is-active");
+        const anglesTl = window.gsap.timeline({
+          scrollTrigger: {
+            trigger: spotStageEl,
+            start: "top 84%",
+            once: true,
+          },
+        });
+
+        anglesTl.fromTo(
+          spotStageEl,
+          { y: 16, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.62,
+            ease: EASE_GLIDE,
+            clearProps: "transform,opacity",
+          },
+          0,
+        );
+
+        if (spotActiveImg) {
+          anglesTl.fromTo(
+            spotActiveImg,
+            { scale: 1.035 },
+            {
+              scale: 1,
+              duration: 0.72,
+              ease: EASE_GLIDE,
+              clearProps: "transform",
+            },
+            0,
+          );
+        }
+      }
+
+      if (atlasStripEl) {
+        window.ScrollTrigger.create({
+          trigger: atlasStripEl,
+          start: "top 92%",
+          once: true,
+          onEnter: () => {
+            const thumbs = atlasStripEl.querySelectorAll(".nf-strip-thumb");
+            if (!thumbs.length) return;
+            window.gsap.fromTo(
+              thumbs,
+              { y: 12, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.46,
+                stagger: 0.045,
+                ease: EASE_SNAP,
+                clearProps: "transform,opacity",
+              },
+            );
+          },
+        });
+      }
+
+      // 04. #objective: Steady Curtain Reveal (Zero Scrub Parallax!)
+      const storyPhotoWrap = document.querySelector("[data-curtain-photo]");
+      const storyAperture = storyPhotoWrap?.querySelector(".photo-aperture");
+      const storyImg = storyPhotoWrap?.querySelector("img");
+      if (storyPhotoWrap && storyAperture && storyImg) {
+        const photoTl = window.gsap.timeline({
+          scrollTrigger: {
+            trigger: storyPhotoWrap,
+            start: "top 84%",
+            once: true,
+          },
+        });
+
+        photoTl
+          .fromTo(
+            storyAperture,
+            { clipPath: "inset(8% 0% 0% 0% round 10px)", opacity: 0 },
+            {
+              clipPath: "inset(0% 0% 0% 0% round 10px)",
+              opacity: 1,
+              duration: 0.64,
+              ease: EASE_GLIDE,
+              clearProps: "clipPath,opacity",
+            },
+            0,
+          )
+          .fromTo(
+            storyImg,
+            { scale: 1.04 },
+            {
+              scale: 1,
+              duration: 0.72,
+              ease: EASE_GLIDE,
+              clearProps: "transform",
+            },
+            0,
+          );
+      }
+
+      window.ScrollTrigger.batch("[data-slide-row]", {
+        start: "top 88%",
+        once: true,
+        onEnter: (batch) => {
+          window.gsap.fromTo(
+            batch,
+            { y: 14, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.5,
+              stagger: 0.07,
+              ease: EASE_SNAP,
+              clearProps: "transform,opacity",
+            },
+          );
+        },
+      });
+
+      // 05. #elements: Soft Frame Reveal + Unified Vertical Pillar Settle
+      if (craftStageEl) {
+        window.gsap.fromTo(
+          craftStageEl,
+          { y: 16, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.58,
+            ease: EASE_GLIDE,
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: craftStageEl,
+              start: "top 84%",
+              once: true,
+            },
+          },
+        );
+      }
+
+      window.ScrollTrigger.batch("[data-pillar-reveal]", {
+        start: "top 88%",
+        once: true,
+        onEnter: (batch) => {
+          window.gsap.fromTo(
+            batch,
+            { y: 14, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.48,
+              stagger: 0.06,
+              ease: EASE_SNAP,
+              clearProps: "transform,opacity",
+            },
+          );
+        },
+      });
+
+      // 06. #specs: Crisp Calm Ledger Cascade (Zero Text Buzzing)
+      window.ScrollTrigger.batch("[data-receipt-row]", {
+        start: "top 92%",
+        once: true,
+        onEnter: (batch) => {
+          window.gsap.fromTo(
+            batch,
+            { y: 10, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.42,
+              stagger: 0.035,
+              ease: EASE_SNAP,
+              clearProps: "transform,opacity",
+            },
+          );
+        },
+      });
+
+      // 07. Footer: Calm One-Time Word Mask Rise (No Continuous Scrub Bounce)
+      const footerWord = document.querySelector("[data-footer-scrub]");
+      if (footerWord) {
+        if (hasSplitText) {
+          const footerSplit = window.SplitText.create(footerWord, {
+            type: "words",
+            mask: "words",
+            wordsClass: "split-word",
+            aria: "auto",
+          });
+          splitInstances.push(footerSplit);
+
+          window.gsap.fromTo(
+            footerSplit.words,
+            { yPercent: 100, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.58,
+              ease: EASE_SNAP,
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: ".site-footer",
+                start: "top 92%",
+                once: true,
+              },
+            },
+          );
+        } else {
+          window.gsap.fromTo(
+            footerWord,
+            { y: 16, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.52,
+              ease: EASE_SNAP,
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: ".site-footer",
+                start: "top 92%",
+                once: true,
+              },
+            },
+          );
+        }
+      }
+
+      return () => {
+        splitInstances.forEach((s) => s.revert());
+      };
+    });
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      initCinemaReveals();
+      if (hasST) window.ScrollTrigger.refresh();
+    });
+  } else {
+    initCinemaReveals();
+  }
 })();

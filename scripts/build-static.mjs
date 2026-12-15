@@ -4,9 +4,15 @@ import { dirname, resolve } from "node:path";
 const outputDir = resolve("public");
 const vendorDir = resolve("vendor");
 
-// Copy local GSAP + ScrollTrigger UMD bundles (works over both http:// and file://)
+// Copy local GSAP + Plugins UMD bundles (works over both http:// and file://)
 mkdirSync(vendorDir, { recursive: true });
-const gsapFiles = ["gsap.min.js", "ScrollTrigger.min.js"];
+const gsapFiles = [
+  "gsap.min.js",
+  "ScrollTrigger.min.js",
+  "CustomEase.min.js",
+  "SplitText.min.js",
+  "ScrambleTextPlugin.min.js",
+];
 for (const file of gsapFiles) {
   const src = resolve("node_modules/gsap/dist", file);
   if (!existsSync(src)) {
@@ -25,13 +31,17 @@ const sceneFiles = existsSync(sceneDir)
 
 const filesToPublish = [
   "index.html",
+  "watch.html",
   "style.css",
   "script.js",
   "vendor/gsap.min.js",
   "vendor/ScrollTrigger.min.js",
+  "vendor/CustomEase.min.js",
+  "vendor/SplitText.min.js",
+  "vendor/ScrambleTextPlugin.min.js",
   "src/media/poster.webp",
   ...sceneFiles,
-  "src/videos/routine-web.mp4",
+  "src/videos/routine-hero.mp4",
 ];
 
 rmSync(outputDir, { recursive: true, force: true });
