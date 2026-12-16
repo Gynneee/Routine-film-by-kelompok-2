@@ -4,16 +4,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Screening Room | ROUTINE (01:08)</title>
+  <title>ROUTINE | Screening Room</title>
   <meta name="description"
-    content="Watch ROUTINE (01:08), a 4K Multimedia Systems short film by Kelompok 2 (PPTI 23), in a cozy darkroom screening room." />
+    content="Watch ROUTINE (01:08), a 4K short film by BEUHH Production." />
   <meta name="theme-color" content="#0d0b0a" />
   <link rel="icon" type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2311100f'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='34' fill='%23f3ede2'%3ER%3C/text%3E%3Ccircle cx='49' cy='46' r='5' fill='%23c83728'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -21,8 +21,8 @@
 <body class="watch-body">
   <div class="film-grain" aria-hidden="true"></div>
 
-  <div class="watch-ambient" aria-hidden="true">
-    <img src="src/media/poster.webp" alt="" />
+  <div class="watch-ambient" data-watch-ambient aria-hidden="true">
+    <img class="watch-amb-layer is-active" data-amb-a src="src/media/scenes/s01-brief-faces.webp" alt="" />
     <div class="watch-vignette"></div>
   </div>
 
@@ -38,15 +38,25 @@
           stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
 
+      <symbol id="ico-chev-right" viewBox="0 0 20 20">
+        <path d="M7.75 5.5L12.25 10L7.75 14.5" fill="none" stroke="currentColor" stroke-width="1.65"
+          stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+
       <symbol id="ico-lamp" viewBox="0 0 20 20">
-        <circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="10" cy="10" r="3.2" fill="none" stroke="currentColor" stroke-width="1.45" />
         <path d="M10 3.2V4.8M10 15.2V16.8M3.2 10H4.8M15.2 10H16.8M5.2 5.2L6.3 6.3M13.7 13.7L14.8 14.8M14.8 5.2L13.7 6.3M6.3 13.7L5.2 14.8"
-          fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+      </symbol>
+
+      <symbol id="ico-frames" viewBox="0 0 20 20">
+        <rect x="2.6" y="4.8" width="14.8" height="10.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.4" />
+        <path d="M7.6 5V15M12.4 5V15" fill="none" stroke="currentColor" stroke-width="1.3" />
       </symbol>
 
       <symbol id="ico-yt" viewBox="0 0 20 20">
-        <rect x="2.6" y="4.8" width="14.8" height="10.4" rx="3" fill="none" stroke="currentColor" stroke-width="1.45" />
-        <path d="M8.6 7.8L12.4 10L8.6 12.2V7.8Z" fill="currentColor" />
+        <rect x="2.6" y="4.8" width="14.8" height="10.4" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.4" />
+        <path d="M8.7 7.8L12.4 10L8.7 12.2V7.8Z" fill="currentColor" />
       </symbol>
     </defs>
   </svg>
@@ -60,69 +70,91 @@
     </span>
   </div>
 
-  <main class="watch-shell">
-    <header class="watch-bar">
-      <a class="watch-ghost-link" href="index.html">
+  <main class="watch-shell" data-watch-shell>
+    <header class="watch-bar" data-watch-chrome>
+      <a class="watch-back" href="index.html" data-watch-back aria-label="Back to ROUTINE">
         <svg class="ico-chev" aria-hidden="true"><use href="#ico-chev-left" /></svg>
         <span>ROUTINE</span>
       </a>
 
-      <div class="watch-tools">
-        <button type="button" class="watch-ghost-link" data-watch-dim aria-pressed="false">
-          <svg class="ico-lamp" aria-hidden="true"><use href="#ico-lamp" /></svg>
-          <span data-dim-label>Lights off</span>
+      <div class="watch-actions">
+        <button type="button" class="watch-act" data-watch-tray-toggle aria-expanded="false"
+          aria-controls="watch-contact-sheet" aria-label="Show scene stills" title="Scenes (C)">
+          <svg class="ico-frames" aria-hidden="true"><use href="#ico-frames" /></svg>
         </button>
 
-        <a class="watch-ghost-link" href="https://youtu.be/OTWtXHBT84o" target="_blank" rel="noopener noreferrer">
+        <button type="button" class="watch-act" data-watch-dim aria-pressed="false"
+          aria-label="Dim room lights" title="Lights (L)">
+          <svg class="ico-lamp" aria-hidden="true"><use href="#ico-lamp" /></svg>
+        </button>
+
+        <a class="watch-act" href="https://youtu.be/OTWtXHBT84o" target="_blank" rel="noopener noreferrer"
+          aria-label="Open on YouTube" title="YouTube">
           <svg class="ico-yt" aria-hidden="true"><use href="#ico-yt" /></svg>
-          <span>YouTube</span>
         </a>
       </div>
     </header>
 
     <section class="watch-stage" aria-label="ROUTINE short film screening">
-      <div class="watch-frame">
-        <iframe
-          id="yt-player"
-          src="https://www.youtube.com/embed/OTWtXHBT84o?si=Q0X2FY3EicLduNP7&amp;autoplay=1&amp;rel=0"
-          title="ROUTINE short film YouTube video player"
-          frameborder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen>
-        </iframe>
+      <div class="watch-gate" data-watch-gate>
+        <div class="watch-screen" data-watch-screen>
+          <iframe
+            id="yt-player"
+            src="https://www.youtube.com/embed/OTWtXHBT84o?si=Q0X2FY3EicLduNP7&amp;autoplay=1&amp;rel=0"
+            title="ROUTINE short film YouTube video player"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="watch-veil" data-watch-veil aria-hidden="true">
+          <span class="watch-veil-tc" data-veil-tc>00:00</span>
+        </div>
       </div>
     </section>
 
-    <footer class="watch-footer" aria-label="Netflix-style scene timeline">
-      <div class="nf-scrub-wrap" data-nf-scrub>
-        <div class="nf-scrub-preview" data-scrub-preview aria-hidden="true">
+    <footer class="watch-deck" data-watch-chrome aria-label="Film timeline">
+      <div class="watch-deck-inner" data-nf-scrub>
+        <div class="watch-sheet" id="watch-contact-sheet" data-watch-tray aria-hidden="true">
+          <div class="watch-sheet-clip">
+            <div class="watch-sheet-strip" data-watch-strip role="listbox" aria-label="Jump to scene"></div>
+          </div>
+        </div>
+
+        <div class="watch-loupe" data-scrub-preview aria-hidden="true">
           <img data-scrub-img src="src/media/scenes/s01-brief-faces.webp" alt="" />
-          <div class="nf-scrub-preview-cap">
-            <span class="nf-scrub-preview-tc" data-scrub-tc>00:00</span>
-            <span class="nf-scrub-preview-name" data-scrub-name>Brief</span>
-          </div>
+          <span class="watch-loupe-tc" data-scrub-tc>00:00</span>
         </div>
 
-        <div class="nf-scrub-track" data-scrub-track role="group" aria-label="Film chapters along timeline">
-          <div class="nf-scrub-rail">
-            <span class="nf-scrub-fill" data-scrub-fill></span>
-            <span class="nf-scrub-thumb" data-scrub-thumb></span>
+        <div class="watch-timeline">
+          <div class="watch-track" data-scrub-track role="slider" tabindex="0"
+            aria-label="Film timeline" aria-valuemin="0" aria-valuemax="68" aria-valuenow="0">
+            <div class="watch-rail">
+              <span class="watch-rail-ghost" data-scrub-hover></span>
+              <span class="watch-rail-fill" data-scrub-fill></span>
+              <span class="watch-knob" data-scrub-thumb></span>
+            </div>
+            <div class="watch-notches" data-scrub-markers></div>
           </div>
-          <div class="nf-scrub-markers" data-scrub-markers></div>
+
+          <div class="watch-readout">
+            <button type="button" class="watch-step" data-watch-prev aria-label="Previous scene">
+              <svg class="ico-chev" aria-hidden="true"><use href="#ico-chev-left" /></svg>
+            </button>
+            <span class="watch-tc" data-watch-time>00:00</span>
+            <button type="button" class="watch-step" data-watch-next aria-label="Next scene">
+              <svg class="ico-chev" aria-hidden="true"><use href="#ico-chev-right" /></svg>
+            </button>
+          </div>
         </div>
-
-        <div class="nf-scrub-labels" data-scrub-labels></div>
-      </div>
-
-      <div class="watch-colophon">
-        <span>Kelompok 2 / PPTI 23 / 68 seconds of questionable time management</span>
-        <span>01:08 / 4K UHD / 25 FPS / Stereo 48 kHz</span>
       </div>
     </footer>
   </main>
 
   <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/CustomEase.min.js" defer></script>
+  <script src="vendor/ScrambleTextPlugin.min.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 

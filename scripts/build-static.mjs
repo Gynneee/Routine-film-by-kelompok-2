@@ -14,10 +14,12 @@ const gsapFiles = [
 ];
 for (const file of gsapFiles) {
   const src = resolve("node_modules/gsap/dist", file);
-  if (!existsSync(src)) {
-    throw new Error(`Missing GSAP file: ${src}. Run npm install first.`);
+  const dest = resolve(vendorDir, file);
+  if (existsSync(src)) {
+    copyFileSync(src, dest);
+  } else if (!existsSync(dest)) {
+    throw new Error(`Missing GSAP file: ${dest}. Run npm install first.`);
   }
-  copyFileSync(src, resolve(vendorDir, file));
 }
 
 const sceneDir = resolve("src/media/scenes");
@@ -38,7 +40,6 @@ const filesToPublish = [
   "vendor/CustomEase.min.js",
   "vendor/SplitText.min.js",
   "vendor/ScrambleTextPlugin.min.js",
-  "src/media/poster.webp",
   "src/media/sony-logo.svg",
   ...sceneFiles,
   "src/videos/routine-hero.mp4",

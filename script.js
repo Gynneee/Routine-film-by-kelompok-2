@@ -269,53 +269,78 @@
     const YT_BASE = "https://www.youtube.com/embed/OTWtXHBT84o?si=Q0X2FY3EicLduNP7";
     const FILM_DURATION = 68.04;
     const WATCH_CHAPTERS = [
-      { sec: 0, tc: "00:00", name: "Brief", img: "src/media/scenes/s01-brief-faces.webp" },
-      { sec: 6, tc: "00:06", name: "5:44 AM", img: "src/media/scenes/s03-watch.webp" },
-      { sec: 18, tc: "00:18", name: "Noodles", img: "src/media/scenes/s07-noodles.webp" },
-      { sec: 28, tc: "00:28", name: "Foosball", img: "src/media/scenes/s10-foosball-wide.webp" },
-      { sec: 44, tc: "00:44", name: "Shot List", img: "src/media/scenes/s14-shotlist-focus.webp" },
-      { sec: 56, tc: "00:56", name: "Edit Cut", img: "src/media/scenes/s17-laptop-close.webp" },
-      { sec: 61, tc: "01:01", name: "Grade", img: "src/media/scenes/s18-resolve.webp" },
-      { sec: 65, tc: "01:05", name: "Finale", img: "src/media/scenes/s19-finale.webp" },
+      { sec: 0, tc: "00:00", img: "src/media/scenes/s01-brief-faces.webp" },
+      { sec: 6, tc: "00:06", img: "src/media/scenes/s03-watch.webp" },
+      { sec: 18, tc: "00:18", img: "src/media/scenes/s07-noodles.webp" },
+      { sec: 28, tc: "00:28", img: "src/media/scenes/s10-foosball-wide.webp" },
+      { sec: 44, tc: "00:44", img: "src/media/scenes/s14-shotlist-focus.webp" },
+      { sec: 56, tc: "00:56", img: "src/media/scenes/s17-laptop-close.webp" },
+      { sec: 61, tc: "01:01", img: "src/media/scenes/s18-resolve.webp" },
+      { sec: 65, tc: "01:05", img: "src/media/scenes/s19-finale.webp" },
+    ];
+
+    const WATCH_PREVIEW_FRAMES = [
+      { sec: 0, img: "src/media/scenes/s01-brief-faces.webp" },
+      { sec: 3, img: "src/media/scenes/s02-brief-screen.webp" },
+      { sec: 6, img: "src/media/scenes/s03-watch.webp" },
+      { sec: 12, img: "src/media/scenes/s04-calendar.webp" },
+      { sec: 14, img: "src/media/scenes/s05-abyss.webp" },
+      { sec: 17, img: "src/media/scenes/s06-stove-flame.webp" },
+      { sec: 18, img: "src/media/scenes/s07-noodles.webp" },
+      { sec: 21, img: "src/media/scenes/s08-dumbbell.webp" },
+      { sec: 25, img: "src/media/scenes/s09-brainstorm.webp" },
+      { sec: 28, img: "src/media/scenes/s10-foosball-wide.webp" },
+      { sec: 31, img: "src/media/scenes/s11-foosball-macro.webp" },
+      { sec: 36, img: "src/media/scenes/s12-desk-pen.webp" },
+      { sec: 41, img: "src/media/scenes/s13-pen-nib.webp" },
+      { sec: 44, img: "src/media/scenes/s14-shotlist-focus.webp" },
+      { sec: 50, img: "src/media/scenes/s15-plant.webp" },
+      { sec: 52, img: "src/media/scenes/s16-phone-rig.webp" },
+      { sec: 56, img: "src/media/scenes/s17-laptop-close.webp" },
+      { sec: 61, img: "src/media/scenes/s18-resolve.webp" },
+      { sec: 65, img: "src/media/scenes/s19-finale.webp" },
     ];
 
     const scrubWrap = document.querySelector("[data-nf-scrub]");
     const scrubTrack = document.querySelector("[data-scrub-track]");
+    const scrubHover = document.querySelector("[data-scrub-hover]");
     const scrubFill = document.querySelector("[data-scrub-fill]");
     const scrubThumb = document.querySelector("[data-scrub-thumb]");
     const scrubMarkersEl = document.querySelector("[data-scrub-markers]");
-    const scrubLabelsEl = document.querySelector("[data-scrub-labels]");
-    const previewCard = document.querySelector("[data-scrub-preview]");
-    const previewImg = document.querySelector("[data-scrub-img]");
-    const previewTc = document.querySelector("[data-scrub-tc]");
-    const previewName = document.querySelector("[data-scrub-name]");
+    const loupeEl = document.querySelector("[data-scrub-preview]");
+    const loupeImg = document.querySelector("[data-scrub-img]");
+    const loupeTc = document.querySelector("[data-scrub-tc]");
+    const timeEl = document.querySelector("[data-watch-time]");
+    const prevBtn = document.querySelector("[data-watch-prev]");
+    const nextBtn = document.querySelector("[data-watch-next]");
     const dimBtn = document.querySelector("[data-watch-dim]");
-    const dimLabel = document.querySelector("[data-dim-label]");
+    const trayBtn = document.querySelector("[data-watch-tray-toggle]");
+    const trayEl = document.querySelector("[data-watch-tray]");
+    const trayStrip = document.querySelector("[data-watch-strip]");
+    const veilEl = document.querySelector("[data-watch-veil]");
+    const veilTc = document.querySelector("[data-veil-tc]");
+    const backLink = document.querySelector("[data-watch-back]");
+    const ambientHost = document.querySelector("[data-watch-ambient]");
+    const ambFirst = document.querySelector("[data-amb-a]");
+    const ambLayers = [ambFirst, null];
 
-    const tickBtns = [];
-    const labelBtns = [];
+    const notchBtns = [];
+    const thumbBtns = [];
+    let veilImg = null;
+    let ambIdx = 0;
+    let currentAmbSrc = ambFirst?.getAttribute("src") || "";
+    let currentChapterIdx = 0;
+    let lastLoupeSrc = loupeImg?.getAttribute("src") || "";
+    let swapTimer = 0;
+    let veilTimer = 0;
+    let idleTimer = 0;
+    let isDragging = false;
+    let isTrayOpen = false;
 
-    const WATCH_PREVIEW_FRAMES = [
-      { sec: 0, name: "Classroom brief", img: "src/media/scenes/s01-brief-faces.webp" },
-      { sec: 3, name: "Assignment slide", img: "src/media/scenes/s02-brief-screen.webp" },
-      { sec: 6, name: "5:44 AM watch", img: "src/media/scenes/s03-watch.webp" },
-      { sec: 12, name: "Red deadline", img: "src/media/scenes/s04-calendar.webp" },
-      { sec: 14, name: "Into the abyss", img: "src/media/scenes/s05-abyss.webp" },
-      { sec: 17, name: "Gas burner spark", img: "src/media/scenes/s06-stove-flame.webp" },
-      { sec: 18, name: "Boiling noodles", img: "src/media/scenes/s07-noodles.webp" },
-      { sec: 21, name: "Four reps", img: "src/media/scenes/s08-dumbbell.webp" },
-      { sec: 25, name: "Group brainstorm", img: "src/media/scenes/s09-brainstorm.webp" },
-      { sec: 28, name: "Foosball break", img: "src/media/scenes/s10-foosball-wide.webp" },
-      { sec: 31, name: "Red striker", img: "src/media/scenes/s11-foosball-macro.webp" },
-      { sec: 36, name: "Desk reset", img: "src/media/scenes/s12-desk-pen.webp" },
-      { sec: 41, name: "Pen nib macro", img: "src/media/scenes/s13-pen-nib.webp" },
-      { sec: 44, name: "Shot list focus", img: "src/media/scenes/s14-shotlist-focus.webp" },
-      { sec: 50, name: "Sunlit plant", img: "src/media/scenes/s15-plant.webp" },
-      { sec: 52, name: "Monitor POV", img: "src/media/scenes/s16-phone-rig.webp" },
-      { sec: 56, name: "Laptop snap", img: "src/media/scenes/s17-laptop-close.webp" },
-      { sec: 61, name: "DaVinci scopes", img: "src/media/scenes/s18-resolve.webp" },
-      { sec: 65, name: "High-five finale", img: "src/media/scenes/s19-finale.webp" },
-    ];
+    const loupeXTo =
+      loupeEl && hasGSAP && !REDUCED_MOTION
+        ? window.gsap.quickTo(loupeEl, "x", { duration: 0.16, ease: "power3.out" })
+        : null;
 
     function formatTimecode(totalSec) {
       const s = Math.max(0, Math.min(Math.floor(FILM_DURATION), Math.round(totalSec)));
@@ -324,139 +349,354 @@
       return `${mm}:${ss}`;
     }
 
-    function showPreviewAt(sec, overrideName, overrideImg) {
-      if (!previewCard || !scrubWrap) return;
+    function matchFrameAt(sec) {
+      const clamped = Math.max(0, Math.min(FILM_DURATION, Number(sec) || 0));
+      let match = WATCH_PREVIEW_FRAMES[0];
+      for (let i = 0; i < WATCH_PREVIEW_FRAMES.length; i += 1) {
+        if (clamped >= WATCH_PREVIEW_FRAMES[i].sec) match = WATCH_PREVIEW_FRAMES[i];
+      }
+      return match;
+    }
+
+    function setAmbientScene(imgSrc) {
+      if (!imgSrc || imgSrc === currentAmbSrc) return;
+      currentAmbSrc = imgSrc;
+      const nextIdx = ambIdx === 0 ? 1 : 0;
+      if (!ambLayers[nextIdx] && ambientHost && ambFirst) {
+        const extra = document.createElement("img");
+        extra.className = "watch-amb-layer";
+        extra.alt = "";
+        ambFirst.after(extra);
+        ambLayers[nextIdx] = extra;
+      }
+      const nextLayer = ambLayers[nextIdx];
+      const prevLayer = ambLayers[ambIdx];
+      if (!nextLayer) return;
+      nextLayer.src = imgSrc;
+      nextLayer.classList.add("is-active");
+      prevLayer?.classList.remove("is-active");
+      ambIdx = nextIdx;
+    }
+
+    function hideVeil() {
+      window.clearTimeout(veilTimer);
+      veilEl?.classList.remove("is-visible");
+    }
+
+    function flashVeil(frame, tc) {
+      if (!veilEl || REDUCED_MOTION) return;
+      window.clearTimeout(veilTimer);
+      if (frame?.img) {
+        if (!veilImg) {
+          veilImg = document.createElement("img");
+          veilImg.alt = "";
+          veilEl.prepend(veilImg);
+        }
+        veilImg.src = frame.img;
+      }
+      if (veilTc) veilTc.textContent = tc;
+      veilEl.classList.add("is-visible");
+      veilTimer = window.setTimeout(hideVeil, 520);
+    }
+
+    ytIframe.addEventListener("load", () => {
+      if (veilEl?.classList.contains("is-visible")) {
+        window.clearTimeout(veilTimer);
+        veilTimer = window.setTimeout(hideVeil, 160);
+      }
+    });
+
+    function showLoupeAt(sec, overrideImg) {
+      if (!loupeEl || !scrubWrap || isTrayOpen) return;
       const clampedSec = Math.max(0, Math.min(FILM_DURATION, Number(sec) || 0));
       const pct = clampedSec / FILM_DURATION;
       const wrapW = scrubWrap.clientWidth || 800;
-      const cardW = 176;
-      const rawLeft = pct * wrapW - cardW / 2;
+      const cardW = loupeEl.offsetWidth || 188;
+      const trackRect = scrubTrack?.getBoundingClientRect();
+      const wrapRect = scrubWrap.getBoundingClientRect();
+      const trackLeft = trackRect ? trackRect.left - wrapRect.left : 0;
+      const trackW = trackRect ? trackRect.width : wrapW;
+      const rawLeft = trackLeft + pct * trackW - cardW / 2;
       const clampedX = Math.max(0, Math.min(wrapW - cardW, rawLeft));
 
-      let match = WATCH_PREVIEW_FRAMES[0];
-      for (let i = 0; i < WATCH_PREVIEW_FRAMES.length; i += 1) {
-        if (clampedSec >= WATCH_PREVIEW_FRAMES[i].sec) match = WATCH_PREVIEW_FRAMES[i];
+      const match = matchFrameAt(clampedSec);
+      const nextImg = overrideImg || match.img;
+      if (loupeImg && nextImg !== lastLoupeSrc) {
+        lastLoupeSrc = nextImg;
+        loupeEl.classList.add("is-swapping");
+        loupeImg.src = nextImg;
+        window.clearTimeout(swapTimer);
+        swapTimer = window.setTimeout(() => loupeEl.classList.remove("is-swapping"), 110);
       }
+      if (loupeTc) loupeTc.textContent = formatTimecode(clampedSec);
 
-      if (previewImg) previewImg.src = overrideImg || match.img;
-      if (previewTc) previewTc.textContent = formatTimecode(clampedSec);
-      if (previewName) previewName.textContent = overrideName || match.name;
-      previewCard.style.transform = `translate3d(${clampedX.toFixed(1)}px, 0, 0) scale(1)`;
-      previewCard.classList.add("is-open");
+      if (loupeXTo) {
+        if (!loupeEl.classList.contains("is-open")) {
+          window.gsap.set(loupeEl, { x: clampedX, y: 0, scale: 0.94 });
+          window.gsap.to(loupeEl, { scale: 1, duration: 0.18, ease: "power3.out", overwrite: "auto" });
+        } else {
+          loupeXTo(clampedX);
+        }
+      } else {
+        loupeEl.style.transform = `translate3d(${clampedX.toFixed(1)}px, 0, 0) scale(1)`;
+      }
+      loupeEl.classList.add("is-open");
     }
 
-    function showPreview(ch) {
-      showPreviewAt(ch.sec, ch.name, ch.img);
+    function hideLoupe() {
+      if (!loupeEl || isDragging) return;
+      loupeEl.classList.remove("is-open");
     }
 
-    function hidePreview() {
-      if (!previewCard) return;
-      previewCard.classList.remove("is-open");
-    }
-
-    function syncTimelineUI(sec) {
+    function syncTimelineUI(sec, animateTime = false) {
       const clamped = Math.max(0, Math.min(FILM_DURATION, Number(sec) || 0));
       const ratio = clamped / FILM_DURATION;
-      if (scrubFill) scrubFill.style.transform = `scaleX(${Math.max(0.015, ratio).toFixed(4)})`;
+      if (scrubFill) scrubFill.style.transform = `scaleX(${Math.max(0.01, ratio).toFixed(4)})`;
       if (scrubThumb) scrubThumb.style.left = `${(ratio * 100).toFixed(2)}%`;
+      if (scrubTrack) scrubTrack.setAttribute("aria-valuenow", String(Math.round(clamped)));
+
+      const tc = formatTimecode(clamped);
+      if (timeEl) {
+        if (animateTime) decodeTelemetry(timeEl, tc, 0.26);
+        else timeEl.textContent = tc;
+      }
 
       let activeIdx = 0;
       WATCH_CHAPTERS.forEach((ch, i) => {
         if (clamped >= ch.sec) activeIdx = i;
       });
-      tickBtns.forEach((b, i) => b.classList.toggle("is-active", i === activeIdx));
-      labelBtns.forEach((b, i) => b.classList.toggle("is-active", i === activeIdx));
+      currentChapterIdx = activeIdx;
+      notchBtns.forEach((b, i) => b.classList.toggle("is-active", i === activeIdx));
+      thumbBtns.forEach((b, i) => {
+        const active = i === activeIdx;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+
+      const match = matchFrameAt(clamped);
+      setAmbientScene(match.img);
+
+      if (isTrayOpen && thumbBtns[activeIdx]) {
+        thumbBtns[activeIdx].scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      }
     }
 
-    function loadYouTubeAt(startSec) {
-      const sec = Math.max(0, Math.floor(Number(startSec) || 0));
+    function loadYouTubeAt(startSec, showTransition = true) {
+      const sec = Math.max(0, Math.min(Math.floor(FILM_DURATION), Math.floor(Number(startSec) || 0)));
+      const match = matchFrameAt(sec);
+      if (showTransition) flashVeil(match, formatTimecode(sec));
+
       const params = new URLSearchParams();
       if (sec > 0) params.set("start", String(sec));
       params.set("autoplay", "1");
       params.set("rel", "0");
       ytIframe.src = `${YT_BASE}&${params.toString()}`;
-      syncTimelineUI(sec);
+      syncTimelineUI(sec, showTransition);
       try {
         const nextUrl = sec > 0 ? `watch.html?t=${sec}` : "watch.html";
         window.history.replaceState(null, "", nextUrl);
       } catch {}
     }
 
-    WATCH_CHAPTERS.forEach((ch) => {
+    function setTrayOpen(open) {
+      isTrayOpen = Boolean(open);
+      if (isTrayOpen) hideLoupe();
+      trayEl?.classList.toggle("is-open", isTrayOpen);
+      trayEl?.setAttribute("aria-hidden", String(!isTrayOpen));
+      trayBtn?.setAttribute("aria-expanded", String(isTrayOpen));
+      if (isTrayOpen) {
+        document.body.classList.remove("watch-idle");
+        thumbBtns[currentChapterIdx]?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      }
+    }
+
+    function stepChapter(delta) {
+      const next = Math.max(0, Math.min(WATCH_CHAPTERS.length - 1, currentChapterIdx + delta));
+      loadYouTubeAt(WATCH_CHAPTERS[next].sec, true);
+    }
+
+    WATCH_CHAPTERS.forEach((ch, idx) => {
       const pct = (ch.sec / FILM_DURATION) * 100;
 
       if (scrubMarkersEl) {
-        const tick = document.createElement("button");
-        tick.type = "button";
-        tick.className = "nf-scrub-tick";
-        tick.style.left = `${pct.toFixed(2)}%`;
-        tick.setAttribute("aria-label", `Jump to ${ch.tc} ${ch.name}`);
-        tick.addEventListener("pointerenter", () => showPreview(ch));
-        tick.addEventListener("focus", () => showPreview(ch));
-        tick.addEventListener("click", (e) => {
+        const notch = document.createElement("button");
+        notch.type = "button";
+        notch.className = "watch-notch";
+        notch.style.left = `${pct.toFixed(2)}%`;
+        notch.setAttribute("aria-label", `Jump to ${ch.tc}`);
+        notch.addEventListener("pointerenter", () => showLoupeAt(ch.sec, ch.img));
+        notch.addEventListener("focus", () => showLoupeAt(ch.sec, ch.img));
+        notch.addEventListener("pointerdown", (e) => e.stopPropagation());
+        notch.addEventListener("click", (e) => {
           e.stopPropagation();
-          loadYouTubeAt(ch.sec);
+          loadYouTubeAt(ch.sec, true);
         });
-        scrubMarkersEl.append(tick);
-        tickBtns.push(tick);
+        scrubMarkersEl.append(notch);
+        notchBtns.push(notch);
       }
 
-      if (scrubLabelsEl) {
-        const lbl = document.createElement("button");
-        lbl.type = "button";
-        lbl.className = "nf-scrub-label";
-        const tcSpan = document.createElement("span");
-        tcSpan.className = "wt-tc";
-        tcSpan.textContent = ch.tc;
-        const nameSpan = document.createElement("span");
-        nameSpan.className = "wt-name";
-        nameSpan.textContent = ch.name;
-        lbl.append(tcSpan, nameSpan);
-        lbl.addEventListener("pointerenter", () => showPreview(ch));
-        lbl.addEventListener("focus", () => showPreview(ch));
-        lbl.addEventListener("click", () => loadYouTubeAt(ch.sec));
-        scrubLabelsEl.append(lbl);
-        labelBtns.push(lbl);
+      if (trayStrip) {
+        const thumb = document.createElement("button");
+        thumb.type = "button";
+        thumb.className = "watch-thumb";
+        thumb.setAttribute("role", "option");
+        thumb.setAttribute("aria-selected", String(idx === 0));
+        thumb.setAttribute("aria-label", `Jump to ${ch.tc}`);
+        const img = document.createElement("img");
+        img.src = ch.img;
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        const tc = document.createElement("span");
+        tc.className = "watch-thumb-tc";
+        tc.textContent = ch.tc;
+        thumb.append(img, tc);
+        thumb.addEventListener("click", () => loadYouTubeAt(ch.sec, true));
+        trayStrip.append(thumb);
+        thumbBtns.push(thumb);
       }
     });
 
-    scrubWrap?.addEventListener("pointerleave", hidePreview);
-    scrubWrap?.addEventListener("focusout", (e) => {
-      if (!scrubWrap.contains(e.relatedTarget)) hidePreview();
-    });
+    function ratioFromPointer(e) {
+      if (!scrubTrack) return 0;
+      const r = scrubTrack.getBoundingClientRect();
+      return Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+    }
 
     scrubTrack?.addEventListener("pointermove", (e) => {
-      const r = scrubTrack.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
-      showPreviewAt(ratio * FILM_DURATION);
+      const ratio = ratioFromPointer(e);
+      if (scrubHover) scrubHover.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      const sec = ratio * FILM_DURATION;
+      if (isDragging) syncTimelineUI(sec, false);
+      showLoupeAt(sec);
     });
 
-    scrubTrack?.addEventListener("click", (e) => {
-      const r = scrubTrack.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
-      loadYouTubeAt(Math.round(ratio * FILM_DURATION));
+    scrubTrack?.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      isDragging = true;
+      scrubTrack.classList.add("is-dragging");
+      try {
+        scrubTrack.setPointerCapture(e.pointerId);
+      } catch {}
+      const sec = ratioFromPointer(e) * FILM_DURATION;
+      syncTimelineUI(sec, false);
+      showLoupeAt(sec);
     });
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const initialSec = Number(urlParams.get("t") || 0);
-    if (initialSec > 0) {
-      loadYouTubeAt(initialSec);
-    } else {
-      syncTimelineUI(0);
-    }
+    const endScrubDrag = (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      scrubTrack?.classList.remove("is-dragging");
+      try {
+        scrubTrack?.releasePointerCapture(e.pointerId);
+      } catch {}
+      const sec = Math.round(ratioFromPointer(e) * FILM_DURATION);
+      loadYouTubeAt(sec, true);
+      hideLoupe();
+    };
+
+    scrubTrack?.addEventListener("pointerup", endScrubDrag);
+    scrubTrack?.addEventListener("pointercancel", endScrubDrag);
+
+    scrubWrap?.addEventListener("pointerleave", hideLoupe);
+    scrubWrap?.addEventListener("focusout", (e) => {
+      if (!scrubWrap.contains(e.relatedTarget)) hideLoupe();
+    });
+
+    prevBtn?.addEventListener("click", () => stepChapter(-1));
+    nextBtn?.addEventListener("click", () => stepChapter(1));
+    trayBtn?.addEventListener("click", () => setTrayOpen(!isTrayOpen));
 
     dimBtn?.addEventListener("click", () => {
       const dimmed = document.body.classList.toggle("watch-dimmed");
       dimBtn.setAttribute("aria-pressed", String(dimmed));
-      if (dimLabel) dimLabel.textContent = dimmed ? "Lights on" : "Lights off";
     });
 
+    backLink?.addEventListener("click", (e) => {
+      if (REDUCED_MOTION || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      const href = backLink.getAttribute("href") || "index.html";
+      document.body.classList.add("watch-leaving");
+      window.setTimeout(() => {
+        window.location.href = href;
+      }, 200);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        stepChapter(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        stepChapter(1);
+      } else if (e.key === "l" || e.key === "L") {
+        dimBtn?.click();
+      } else if (e.key === "c" || e.key === "C") {
+        setTrayOpen(!isTrayOpen);
+      } else if (e.key === "Escape") {
+        if (isTrayOpen) setTrayOpen(false);
+        else if (document.body.classList.contains("watch-dimmed")) dimBtn?.click();
+      }
+    });
+
+    if (FINE_POINTER && !REDUCED_MOTION) {
+      const resetIdle = () => {
+        document.body.classList.remove("watch-idle");
+        window.clearTimeout(idleTimer);
+        idleTimer = window.setTimeout(() => {
+          if (!isTrayOpen && !isDragging) {
+            document.body.classList.add("watch-idle");
+          }
+        }, 3600);
+      };
+      window.addEventListener("pointermove", resetIdle, { passive: true });
+      window.addEventListener("pointerdown", resetIdle, { passive: true });
+      window.addEventListener("keydown", resetIdle, { passive: true });
+      resetIdle();
+    }
+
+    if (window.matchMedia("(max-width: 768px)").matches) {
+      setTrayOpen(true);
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialSec = Number(urlParams.get("t") || 0);
+    if (initialSec > 0) {
+      loadYouTubeAt(initialSec, false);
+    } else {
+      syncTimelineUI(0, false);
+    }
+
     if (hasGSAP && !REDUCED_MOTION) {
-      window.gsap.fromTo(
-        ".watch-frame",
-        { scale: 0.96, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.68, ease: "expo.out", clearProps: "transform" },
-      );
+      const enterTl = window.gsap.timeline();
+      enterTl
+        .fromTo(
+          ".watch-gate",
+          { scale: 0.968, opacity: 0, filter: "blur(5px)" },
+          {
+            scale: 1,
+            opacity: 1,
+            filter: "blur(0px)",
+            duration: 0.7,
+            ease: EASE_SNAP,
+            clearProps: "transform,filter,opacity",
+          },
+          0,
+        )
+        .fromTo(
+          "[data-watch-chrome]",
+          { y: 8, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.45,
+            stagger: 0.06,
+            ease: EASE_GLIDE,
+            clearProps: "transform,opacity",
+          },
+          0.16,
+        );
     }
     return;
   }
@@ -1030,8 +1270,13 @@
       drawerInner.append(quip, playPill);
       drawer.append(drawerInner);
 
+      const tapCue = document.createElement("span");
+      tapCue.className = "nf-poster-tap";
+      tapCue.setAttribute("aria-hidden", "true");
+      tapCue.append(makeSymbolIcon("ico-play", "ico-play"));
+
       overlay.append(top, title, drawer);
-      link.append(img, scrim, overlay);
+      link.append(img, scrim, tapCue, overlay);
       sceneRail.append(link);
     });
 
@@ -1359,6 +1604,7 @@
   const stillImgs = Array.from(document.querySelectorAll("[data-still]"));
   const stillMetaEl = document.querySelector("[data-still-meta]");
   const stillBox = document.querySelector("[data-still-box]");
+  const stillNextBtn = document.querySelector("[data-still-next]");
   const craftStageEl = document.querySelector("[data-stage-reveal]");
 
   const PILLAR_META = [
@@ -1446,9 +1692,12 @@
     });
   });
 
-  stillBox?.addEventListener("click", () => {
+  const cyclePillarStill = () => {
     setActivePillar((activePillar + 1) % pillarBtns.length);
-  });
+  };
+
+  stillBox?.addEventListener("click", cyclePillarStill);
+  stillNextBtn?.addEventListener("click", cyclePillarStill);
 
   const copySpecsBtn = document.querySelector("[data-copy-specs]");
   if (copySpecsBtn) {
@@ -1485,9 +1734,11 @@
         ta.remove();
       }
       if (labelSpan) labelSpan.textContent = ok ? "Copied" : "Copy specs";
+      copySpecsBtn.classList.toggle("is-copied", ok);
       window.clearTimeout(timerId);
       timerId = window.setTimeout(() => {
         if (labelSpan) labelSpan.textContent = "Copy specs";
+        copySpecsBtn.classList.remove("is-copied");
       }, 1800);
     });
   }
