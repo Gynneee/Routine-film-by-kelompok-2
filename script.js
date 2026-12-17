@@ -615,7 +615,7 @@
     backLink?.addEventListener("click", (e) => {
       if (REDUCED_MOTION || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      const href = backLink.getAttribute("href") || "index.html";
+      const href = backLink.getAttribute("href") || "/";
       document.body.classList.add("watch-leaving");
       window.setTimeout(() => {
         window.location.href = href;
@@ -660,8 +660,25 @@
       setTrayOpen(true);
     }
 
+    function parseTimeParam(raw) {
+      if (!raw) return 0;
+      const clean = String(raw).trim().toLowerCase();
+      if (/^\d+(\.\d+)?s?$/.test(clean)) {
+        return Math.floor(parseFloat(clean));
+      }
+      const colonMatch = clean.match(/^(\d+):(\d{1,2})$/);
+      if (colonMatch) {
+        return Number(colonMatch[1]) * 60 + Number(colonMatch[2]);
+      }
+      const hmsMatch = clean.match(/^(?:(\d+)m)?(?:(\d+)s?)?$/);
+      if (hmsMatch && (hmsMatch[1] || hmsMatch[2])) {
+        return Number(hmsMatch[1] || 0) * 60 + Number(hmsMatch[2] || 0);
+      }
+      return 0;
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
-    const initialSec = Number(urlParams.get("t") || 0);
+    const initialSec = parseTimeParam(urlParams.get("t"));
     if (initialSec > 0) {
       loadYouTubeAt(initialSec, false);
     } else {
@@ -1450,8 +1467,11 @@
       const nextImg = activeSpotLayer === "a" ? spotB : spotA;
       activeSpotLayer = activeSpotLayer === "a" ? "b" : "a";
 
+      prevImg.alt = "";
+      prevImg.setAttribute("aria-hidden", "true");
       nextImg.src = item.img;
       nextImg.alt = `${item.title} (${item.sizeLabel}, ${item.angleLabel})`;
+      nextImg.removeAttribute("aria-hidden");
 
       if (animate && hasGSAP && !REDUCED_MOTION) {
         triggerPrismFlash(spotStageEl, 0.56);
@@ -1706,7 +1726,7 @@
       "Duration: 1 minute 8 seconds (01:08, 1,701 frames)",
       "Resolution & Aspect Ratio: 3840 x 2160 (4K UHD), 16:9",
       "Frame Rate: 25 fps Constant Frame Rate",
-      "Audio Config: Stereo (2.0), 48 kHz, 320 kbps AAC-LC",
+      "Audio Config: Stereo (2.0), 48 kHz, 320 kbps AAC-LC (8.9 LU LRA, -4.4 dB peak)",
       "File Format & Container: .MP4 (MPEG-4 Part 14, mp42)",
       "Video & Audio Codec: H.264 (AVC) Main Profile + AAC-LC (57.1 Mbps)",
       "Master File Size: 465.7 MB (488,317,680 bytes)",
@@ -1733,13 +1753,40 @@
         }
         ta.remove();
       }
-      if (labelSpan) labelSpan.textContent = ok ? "Copied" : "Copy specs";
+      if (labelSpan) labelSpan.textContent = ok ? "Copied!" : "Copy specs";
       copySpecsBtn.classList.toggle("is-copied", ok);
       window.clearTimeout(timerId);
       timerId = window.setTimeout(() => {
         if (labelSpan) labelSpan.textContent = "Copy specs";
         copySpecsBtn.classList.remove("is-copied");
-      }, 1800);
+      }, 2000);
+    });
+  }
+
+  const qaDrawer = document.querySelector("[data-qa-drawer]");
+  const qaToggle = document.querySelector("[data-qa-toggle]");
+  const qaPanel = document.querySelector("[data-qa-panel]");
+  if (qaDrawer && qaToggle && qaPanel) {
+    qaToggle.addEventListener("click", () => {
+      const nextOpen = !qaDrawer.classList.contains("is-open");
+      qaDrawer.classList.toggle("is-open", nextOpen);
+      qaToggle.setAttribute("aria-expanded", String(nextOpen));
+      qaPanel.hidden = !nextOpen;
+      if (nextOpen && hasGSAP && !REDUCED_MOTION) {
+        window.gsap.fromTo(
+          qaPanel.querySelectorAll(".qa-block"),
+          { y: 10, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.34,
+            stagger: 0.05,
+            ease: EASE_SNAP,
+            clearProps: "transform,opacity",
+          },
+        );
+      }
+      if (hasST) window.ScrollTrigger.refresh();
     });
   }
 
