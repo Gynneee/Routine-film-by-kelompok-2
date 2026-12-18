@@ -4,11 +4,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Watch ROUTINE / BEUHH Production</title>
-  <meta name="description"
-    content="Watch ROUTINE (01:08), a 4K short film by BEUHH Production." />
+  <title>Watch ROUTINE</title>
+  <meta name="description" content="Watch ROUTINE (01:08), a 4K short film by BEUHH Production." />
   <meta name="theme-color" content="#0d0b0a" />
-  <meta property="og:title" content="Watch ROUTINE / BEUHH Production" />
+  <meta property="og:title" content="Watch ROUTINE" />
   <meta property="og:description"
     content="5:44 AM. Instant noodles, a three-hour foosball break, four dumbbell reps, and one 68-second student film by BEUHH Production." />
   <meta property="og:type" content="video.other" />
@@ -56,17 +55,20 @@
 
       <symbol id="ico-lamp" viewBox="0 0 20 20">
         <circle cx="10" cy="10" r="3.2" fill="none" stroke="currentColor" stroke-width="1.45" />
-        <path d="M10 3.2V4.8M10 15.2V16.8M3.2 10H4.8M15.2 10H16.8M5.2 5.2L6.3 6.3M13.7 13.7L14.8 14.8M14.8 5.2L13.7 6.3M6.3 13.7L5.2 14.8"
+        <path
+          d="M10 3.2V4.8M10 15.2V16.8M3.2 10H4.8M15.2 10H16.8M5.2 5.2L6.3 6.3M13.7 13.7L14.8 14.8M14.8 5.2L13.7 6.3M6.3 13.7L5.2 14.8"
           fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
       </symbol>
 
       <symbol id="ico-frames" viewBox="0 0 20 20">
-        <rect x="2.6" y="4.8" width="14.8" height="10.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.4" />
+        <rect x="2.6" y="4.8" width="14.8" height="10.4" rx="2.2" fill="none" stroke="currentColor"
+          stroke-width="1.4" />
         <path d="M7.6 5V15M12.4 5V15" fill="none" stroke="currentColor" stroke-width="1.3" />
       </symbol>
 
       <symbol id="ico-yt" viewBox="0 0 20 20">
-        <rect x="2.6" y="4.8" width="14.8" height="10.4" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.4" />
+        <rect x="2.6" y="4.8" width="14.8" height="10.4" rx="2.8" fill="none" stroke="currentColor"
+          stroke-width="1.4" />
         <path d="M8.7 7.8L12.4 10L8.7 12.2V7.8Z" fill="currentColor" />
       </symbol>
     </defs>
@@ -84,24 +86,32 @@
   <main class="watch-shell" data-watch-shell>
     <header class="watch-bar" data-watch-chrome>
       <a class="watch-back" href="/" data-watch-back aria-label="Back to overview">
-        <svg class="ico-chev" aria-hidden="true"><use href="#ico-chev-left" /></svg>
+        <svg class="ico-chev" aria-hidden="true">
+          <use href="#ico-chev-left" />
+        </svg>
         <span>Back to overview</span>
       </a>
 
       <div class="watch-actions">
         <button type="button" class="watch-act" data-watch-tray-toggle aria-expanded="false"
           aria-controls="watch-contact-sheet" aria-label="Show scene stills" title="Scenes (C)">
-          <svg class="ico-frames" aria-hidden="true"><use href="#ico-frames" /></svg>
+          <svg class="ico-frames" aria-hidden="true">
+            <use href="#ico-frames" />
+          </svg>
         </button>
 
-        <button type="button" class="watch-act" data-watch-dim aria-pressed="false"
-          aria-label="Dim room lights" title="Lights (L)">
-          <svg class="ico-lamp" aria-hidden="true"><use href="#ico-lamp" /></svg>
+        <button type="button" class="watch-act" data-watch-dim aria-pressed="false" aria-label="Dim room lights"
+          title="Lights (L)">
+          <svg class="ico-lamp" aria-hidden="true">
+            <use href="#ico-lamp" />
+          </svg>
         </button>
 
         <a class="watch-act" href="https://youtu.be/OTWtXHBT84o" target="_blank" rel="noopener noreferrer"
           aria-label="Open on YouTube" title="YouTube">
-          <svg class="ico-yt" aria-hidden="true"><use href="#ico-yt" /></svg>
+          <svg class="ico-yt" aria-hidden="true">
+            <use href="#ico-yt" />
+          </svg>
         </a>
       </div>
     </header>
@@ -109,14 +119,11 @@
     <section class="watch-stage" aria-label="ROUTINE short film screening">
       <div class="watch-gate" data-watch-gate>
         <div class="watch-screen" data-watch-screen>
-          <iframe
-            id="yt-player"
+          <iframe id="yt-player"
             src="https://www.youtube.com/embed/OTWtXHBT84o?si=Q0X2FY3EicLduNP7&amp;autoplay=1&amp;rel=0"
-            title="ROUTINE short film YouTube video player"
-            frameborder="0"
+            title="ROUTINE short film YouTube video player" frameborder="0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen>
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
           </iframe>
         </div>
         <div class="watch-veil" data-watch-veil aria-hidden="true">
@@ -139,8 +146,8 @@
         </div>
 
         <div class="watch-timeline">
-          <div class="watch-track" data-scrub-track role="slider" tabindex="0"
-            aria-label="Film timeline" aria-valuemin="0" aria-valuemax="68" aria-valuenow="0">
+          <div class="watch-track" data-scrub-track role="slider" tabindex="0" aria-label="Film timeline"
+            aria-valuemin="0" aria-valuemax="68" aria-valuenow="0">
             <div class="watch-rail">
               <span class="watch-rail-ghost" data-scrub-hover></span>
               <span class="watch-rail-fill" data-scrub-fill></span>
@@ -151,11 +158,15 @@
 
           <div class="watch-readout">
             <button type="button" class="watch-step" data-watch-prev aria-label="Previous scene">
-              <svg class="ico-chev" aria-hidden="true"><use href="#ico-chev-left" /></svg>
+              <svg class="ico-chev" aria-hidden="true">
+                <use href="#ico-chev-left" />
+              </svg>
             </button>
             <span class="watch-tc" data-watch-time>00:00</span>
             <button type="button" class="watch-step" data-watch-next aria-label="Next scene">
-              <svg class="ico-chev" aria-hidden="true"><use href="#ico-chev-right" /></svg>
+              <svg class="ico-chev" aria-hidden="true">
+                <use href="#ico-chev-right" />
+              </svg>
             </button>
           </div>
         </div>
